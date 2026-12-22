@@ -7,9 +7,9 @@ included:
   - Tests
 
 excluded:
-  - Tests/ChunkyTests/Fixtures
+  - Tests/OmacomicsTests/Fixtures
   - .build
-  - Chunky.xcodeproj
+  - Omacomics.xcodeproj
 
 # Regole disattivate perché il codice attuale le viola in modo diffuso e sistemarle
 # adesso significherebbe un diff enorme scollegato dal lavoro su macOS.

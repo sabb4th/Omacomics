@@ -1,7 +1,7 @@
 <div align="center">
-  <img src="docs/icon.png" width="120" alt="Chunky app icon" />
+  <img src="docs/icon.png" width="120" alt="Omacomics app icon" />
 
-  # Chunky
+  # Omacomics
 
   **A fast, native comic book reader for iOS, iPadOS, macOS, and tvOS — CBZ, CBR, and PDF, with iCloud sync, remote libraries, and a reading experience tuned for long series.**
 
@@ -11,7 +11,7 @@
 
 </div>
 
-Chunky is a SwiftUI comic/manga reader built for people with large digital libraries — CBZ and CBR archives, PDFs, and loose folders of scanned images. It runs natively on iPhone/iPad, Mac, and Apple TV, keeps your library in sync via iCloud, and can pull comics straight from WebDAV, SMB, OPDS servers, or your Mac's shared folders.
+Omacomics is a SwiftUI comic/manga reader built for people with large digital libraries — CBZ and CBR archives, PDFs, and loose folders of scanned images. It runs natively on iPhone/iPad, Mac, and Apple TV, keeps your library in sync via iCloud, and can pull comics straight from WebDAV, SMB, OPDS servers, or your Mac's shared folders.
 
 <div align="center">
   <img src="docs/screenshots/iphone-library.png" width="18%" alt="iPhone library grid, grouped by series" />
@@ -48,7 +48,7 @@ Chunky is a SwiftUI comic/manga reader built for people with large digital libra
 - Kiosk mode with an idle-reset timer, built for shop-display or shared-device use
 - Local-only crash diagnostics via MetricKit — nothing leaves the device
 
-Chunky is a from-scratch SwiftUI rebuild of an earlier iOS-only app of the same name, extended with macOS support, iCloud sync, remote library access, and a dedicated tvOS app along the way.
+Omacomics is a from-scratch SwiftUI rebuild of an earlier iOS-only app of the same name, extended with macOS support, iCloud sync, remote library access, and a dedicated tvOS app along the way.
 
 ## 🧰 Requirements
 
@@ -59,27 +59,27 @@ Chunky is a from-scratch SwiftUI rebuild of an earlier iOS-only app of the same 
 ## 🚀 Getting started
 
 ```bash
-git clone https://github.com/Scunio/Chunky.git
-cd Chunky
+git clone https://github.com/sabb4th/Omacomics.git
+cd Omacomics
 
 brew install xcodegen
 xcodegen generate
 
-open Chunky.xcodeproj
+open Omacomics.xcodeproj
 ```
 
 The project is defined in [`project.yml`](project.yml) and the `.xcodeproj` is generated from it (and gitignored), so the repo stays diff-friendly. The per-platform `Info.plist` and `.entitlements` files under `Support/` are generated the same way and are likewise gitignored. **Re-run `xcodegen generate` any time `project.yml` changes** — and before opening the project after a fresh clone or a `git pull`, since targets (including the test targets) exist only in `project.yml`.
 
-`Chunky_iOS`, `Chunky_macOS`, and `Chunky_tvOS` are three separate targets rather than one multiplatform target, so each ships only the Info.plist keys and entitlements that apply to it. `Scripts/verify-plists.sh <derived-data-path> [macos|ios|both]` checks that for iOS/macOS, and runs in CI.
+`Omacomics_iOS`, `Omacomics_macOS`, and `Omacomics_tvOS` are three separate targets rather than one multiplatform target, so each ships only the Info.plist keys and entitlements that apply to it. `Scripts/verify-plists.sh <derived-data-path> [macos|ios|both]` checks that for iOS/macOS, and runs in CI.
 
-Once open in Xcode, pick the `Chunky_iOS`, `Chunky_macOS`, or `Chunky_tvOS` scheme and run. No signing team is configured by default — set your own in Xcode's Signing & Capabilities tab before running on a device or enabling iCloud sync. tvOS has no Files app/iCloud Drive, so it always uses remote servers (WebDAV, SMB, OPDS) or a local upload server instead — no iCloud sync there.
+Once open in Xcode, pick the `Omacomics_iOS`, `Omacomics_macOS`, or `Omacomics_tvOS` scheme and run. No signing team is configured by default — set your own in Xcode's Signing & Capabilities tab before running on a device or enabling iCloud sync. tvOS has no Files app/iCloud Drive, so it always uses remote servers (WebDAV, SMB, OPDS) or a local upload server instead — no iCloud sync there.
 
 Dependencies ([ZIPFoundation](https://github.com/weichsel/ZIPFoundation) and [Unrar.swift](https://github.com/mtgto/Unrar.swift)) are resolved automatically by Swift Package Manager on first build.
 
 ## 🗂️ Project structure
 
 ```
-Sources/Chunky/
+Sources/Omacomics/
 ├── Views/       SwiftUI screens (library, reader, settings, accounts…)
 ├── ViewModels/  Import/library orchestration
 ├── Services/    Archive readers, iCloud, remote clients, image processing…
@@ -89,24 +89,24 @@ Sources/Chunky/
 
 `Support/` (generated) holds the per-platform `Info.plist` and `.entitlements`; `Scripts/` holds build-verification scripts.
 
-The reader supports CBZ/CBR/PDF via a shared `ComicPageProvider` protocol (see `Sources/Chunky/Services/ComicPageProvider.swift`), so adding a new archive format is a matter of implementing one more provider.
+The reader supports CBZ/CBR/PDF via a shared `ComicPageProvider` protocol (see `Sources/Omacomics/Services/ComicPageProvider.swift`), so adding a new archive format is a matter of implementing one more provider.
 
 ## 🧪 Tests
 
 ```bash
 xcodegen generate
-xcodebuild test -scheme Chunky_macOS -destination 'platform=macOS'
-xcodebuild test -scheme Chunky_iOS -destination 'platform=iOS Simulator,name=iPhone 16'
-xcodebuild test -scheme Chunky_tvOS -destination 'platform=tvOS Simulator,name=Apple TV 4K (3rd generation)'
+xcodebuild test -scheme Omacomics_macOS -destination 'platform=macOS'
+xcodebuild test -scheme Omacomics_iOS -destination 'platform=iOS Simulator,name=iPhone 16'
+xcodebuild test -scheme Omacomics_tvOS -destination 'platform=tvOS Simulator,name=Apple TV 4K (3rd generation)'
 ```
 
 Unit tests use **Swift Testing** (`@Test` / `#expect`); UI tests use **XCTest**, since XCUITest has no Swift Testing equivalent — don't try to unify them.
 
-The unit test bundles are *not* hosted in the app: they compile the sources under test directly (everything except `ChunkyApp.swift`). Hosting them would mean signing the app, and the iCloud entitlements need a provisioning profile that CI doesn't have. The trade-off is that tests live in the same module as the code, so there is no `@testable import Chunky`.
+The unit test bundles are *not* hosted in the app: they compile the sources under test directly (everything except `OmacomicsApp.swift`). Hosting them would mean signing the app, and the iCloud entitlements need a provisioning profile that CI doesn't have. The trade-off is that tests live in the same module as the code, so there is no `@testable import Omacomics`.
 
-UI tests need the real app, so they live in the separate `ChunkyUI_iOS` / `ChunkyUI_macOS` / `ChunkyUI_tvOS` schemes and run nightly rather than on every PR.
+UI tests need the real app, so they live in the separate `OmacomicsUI_iOS` / `OmacomicsUI_macOS` / `OmacomicsUI_tvOS` schemes and run nightly rather than on every PR.
 
-Fixtures under `Tests/ChunkyTests/Fixtures` are committed, not generated at test time: `Unrar.swift` only decompresses, so a `.cbr` has to be checked in regardless, and one source of truth beats two. Regenerate the images and the PDF with `swift Scripts/make-fixtures.swift <output-dir>`, then re-zip.
+Fixtures under `Tests/OmacomicsTests/Fixtures` are committed, not generated at test time: `Unrar.swift` only decompresses, so a `.cbr` has to be checked in regardless, and one source of truth beats two. Regenerate the images and the PDF with `swift Scripts/make-fixtures.swift <output-dir>`, then re-zip.
 
 ## 🤝 Contributing
 
@@ -114,7 +114,7 @@ Issues and pull requests are welcome — from bug fixes to entirely new features
 
 ## 🙏 Acknowledgements
 
-Chunky is built on [ZIPFoundation](https://github.com/weichsel/ZIPFoundation) and [Unrar.swift](https://github.com/mtgto/Unrar.swift) (both MIT). Full license texts are also bundled in-app under Settings → Licenze open source.
+Omacomics is built on [ZIPFoundation](https://github.com/weichsel/ZIPFoundation) and [Unrar.swift](https://github.com/mtgto/Unrar.swift) (both MIT). Full license texts are also bundled in-app under Settings → Licenze open source.
 
 ## 📄 License
 

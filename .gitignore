@@ -1,7 +1,7 @@
 .DS_Store
-Chunky.xcodeproj/
+Omacomics.xcodeproj/
 # Info.plist ed entitlements sono generati da XcodeGen a partire da project.yml.
-# Lo slash iniziale è necessario: senza, il pattern prenderebbe anche Tests/ChunkyTests/Support.
+# Lo slash iniziale è necessario: senza, il pattern prenderebbe anche Tests/OmacomicsTests/Support.
 /Support/
 build/
 build_*/

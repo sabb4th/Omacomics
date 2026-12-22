@@ -16,18 +16,18 @@ jobs:
       matrix:
         include:
           - name: macOS
-            scheme: ChunkyUI_macOS
+            scheme: OmacomicsUI_macOS
             destination: platform=macOS,arch=arm64
             simulatorFamily: ""
           - name: iOS
-            scheme: ChunkyUI_iOS
+            scheme: OmacomicsUI_iOS
             destination: ""
             simulatorFamily: iPhone
           # L'iPad non è ridondante: senza notch, nascondere la status bar porta l'inset
           # superiore a zero invece di lasciarlo all'altezza del notch, quindi i difetti di
           # safe area nel reader si vedono qui e quasi non si vedono su iPhone.
           - name: iPadOS
-            scheme: ChunkyUI_iOS
+            scheme: OmacomicsUI_iOS
             destination: ""
             simulatorFamily: iPad Pro
 
@@ -103,7 +103,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild test \
-            -project Chunky.xcodeproj \
+            -project Omacomics.xcodeproj \
             -scheme "${{ matrix.scheme }}" \
             -destination "$DESTINATION" \
             -derivedDataPath build/DerivedData \

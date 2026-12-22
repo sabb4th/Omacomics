@@ -21,7 +21,7 @@ struct ReadingSnapshot: Codable, Equatable {
             pageCount > 1 ? min(max(Double(page) / Double(pageCount - 1), 0), 1) : 0
         }
 
-        /// Opens the comic in the app (`chunky://open?id=…`).
+        /// Opens the comic in the app (`omacomics://open?id=…`).
         var openURL: URL? { ReadingSnapshot.openURL(forComicID: id) }
     }
 
@@ -93,8 +93,8 @@ struct ReadingSnapshot: Codable, Equatable {
     /// Every comic the snapshot mentions (each one may have a cover file).
     var allItems: [Item] { items + upNext + recent }
 
-    static let appGroup = "group.com.scunio.Chunky"
-    static let urlScheme = "chunky"
+    static let appGroup = "group.com.sabb4th.Omacomics"
+    static let urlScheme = "omacomics"
     static let fileName = "ReadingSnapshot.json"
     /// How many comics the snapshot keeps (the Top Shelf row, the largest widget).
     static let maxItems = 8
@@ -104,7 +104,7 @@ struct ReadingSnapshot: Codable, Equatable {
     static let statsDays = 60
 
     static var folder: URL? {
-        #if CHUNKY_SIDELOAD
+        #if OMACOMICS_SIDELOAD
         return nil
         #else
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup)?
@@ -133,7 +133,7 @@ struct ReadingSnapshot: Codable, Equatable {
         return components.url
     }
 
-    /// The comic id in a `chunky://open?id=…` URL, nil for any other URL.
+    /// The comic id in a `omacomics://open?id=…` URL, nil for any other URL.
     static func comicID(fromOpenURL url: URL) -> UUID? {
         guard url.scheme?.lowercased() == urlScheme, url.host?.lowercased() == "open",
               let value = URLComponents(url: url, resolvingAgainstBaseURL: false)?

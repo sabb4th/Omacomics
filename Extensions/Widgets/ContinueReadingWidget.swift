@@ -63,7 +63,7 @@ struct ContinueReadingView: View {
             case .accessoryRectangular, .accessoryInline:
                 Label("Niente in lettura", systemImage: "book")
             default:
-                WidgetEmptyState(systemImage: "books.vertical", text: "Apri un fumetto in Chunky e lo ritrovi qui.")
+                WidgetEmptyState(systemImage: "books.vertical", text: "Apri un fumetto in Omacomics e lo ritrovi qui.")
                     .padding()
             }
         }

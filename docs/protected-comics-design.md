@@ -1,6 +1,6 @@
 # Fumetti protetti da codice
 
-Stato: implementato. Origine: lo stesso utente della libreria sul dispositivo. La vecchia Chunky permetteva di proteggere singoli fumetti, mentre fino a questa versione si poteva bloccare solo l'intera app.
+Stato: implementato. Origine: lo stesso utente della libreria sul dispositivo. La vecchia Omacomics permetteva di proteggere singoli fumetti, mentre fino a questa versione si poteva bloccare solo l'intera app.
 
 ## Cosa fa
 
@@ -8,7 +8,7 @@ Stato: implementato. Origine: lo stesso utente della libreria sul dispositivo. L
 - Al posto della copertina compare un lucchetto; il titolo resta visibile e i fumetti non spariscono dalle liste, quindi i conteggi non rivelano niente.
 - Per aprirli serve il codice (o Face ID/Touch ID). Un solo sblocco vale per tutti i fumetti protetti finché non esci dall'app: in background si riblocca **sempre**, qualunque sia l'impostazione di blocco automatico dell'app. Anche un avvio a freddo riparte bloccato.
 - Il primo "Proteggi" senza un codice fa creare il codice. Questo non attiva il blocco dell'intera app.
-- Impostazioni → **Codice e protezione** (prima "Blocco genitori"): codice, Face ID/Touch ID, "Blocca Chunky all'apertura", blocco automatico, numero di fumetti protetti.
+- Impostazioni → **Codice e protezione** (prima "Blocco genitori"): codice, Face ID/Touch ID, "Blocca Omacomics all'apertura", blocco automatico, numero di fumetti protetti.
 - Filtro **Protetti** nella sidebar e nel menu sorgenti dell'iPhone, visibile solo dopo lo sblocco.
 
 È un deterrente, non una cifratura: i file restano visibili in File e nel Finder, e reimportare lo stesso file crea un fumetto nuovo non protetto.
@@ -17,7 +17,7 @@ Stato: implementato. Origine: lo stesso utente della libreria sul dispositivo. L
 
 1. **Per dispositivo.** Il codice è un item Keychain non sincronizzabile e il flag del blocco app sta in `UserDefaults`. Se la protezione si sincronizzasse, arriverebbe su dispositivi senza codice: lì il fumetto sarebbe inapribile oppure non protetto. Per sincronizzarla bisognerebbe sincronizzare anche il codice (iCloud Keychain + insieme di id in `NSUbiquitousKeyValueStore`): è un'evoluzione possibile.
 2. **Fuori da Core Data.** `ProtectedComics` tiene in `UserDefaults` un insieme di `ComicEntity.id`. Un attributo sul modello verrebbe esportato su CloudKit anche con `syncable="NO"`, la trappola di `storedOnDevice`.
-3. **Un codice, due interruttori indipendenti.** Sbloccare l'app non sblocca i fumetti protetti: un genitore che sblocca Chunky per un bambino non li espone.
+3. **Un codice, due interruttori indipendenti.** Sbloccare l'app non sblocca i fumetti protetti: un genitore che sblocca Omacomics per un bambino non li espone.
 4. **La chiave è l'`id`**: `ComicEntity.recreate` lo conserva negli spostamenti tra iCloud Drive e dispositivo, mentre `objectID` e percorso cambiano. Proteggere un fumetto senza `id` gliene assegna uno: è un campo già presente in Production.
 
 ## Modello (`Services/ProtectedComics.swift`)
@@ -33,7 +33,7 @@ Stato: implementato. Origine: lo stesso utente della libreria sul dispositivo. L
 
 - `hasPasscode` è indipendente da `isEnabled`. Il codice creato dal flusso "Proteggi" non accende il blocco dell'app.
 - `removePasscode()` svuota anche i fumetti protetti, così nessun fumetto resta protetto senza codice. La rimozione ora chiede il codice attuale su tutte le piattaforme (prima solo su tvOS) e avvisa quanti fumetti torneranno visibili.
-- `lockIfNeeded()` e il passaggio in background (`ChunkyApp`) chiamano sempre `ProtectedComics.lock()`.
+- `lockIfNeeded()` e il passaggio in background (`OmacomicsApp`) chiamano sempre `ProtectedComics.lock()`.
 - Il codice è iniettabile (`PasscodeStoring`), così `ParentalLock` si testa senza il Keychain vero.
 
 ## Dove si applica

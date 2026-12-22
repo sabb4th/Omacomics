@@ -69,11 +69,11 @@ step "Genera il progetto"
 xcodegen generate > "$OUT/xcodegen.log" 2>&1 && ok "xcodegen" || { bad "xcodegen (log: $OUT/xcodegen.log)"; exit 1; }
 
 step "Build (senza firma, come la CI)"
-run_xcode build-iOS "BUILD SUCCEEDED" xcodebuild build -project Chunky.xcodeproj -scheme Chunky_iOS \
+run_xcode build-iOS "BUILD SUCCEEDED" xcodebuild build -project Omacomics.xcodeproj -scheme Omacomics_iOS \
     -configuration Debug -destination "generic/platform=iOS Simulator" -derivedDataPath "$DD" CODE_SIGNING_ALLOWED=NO || exit 1
-run_xcode build-macOS "BUILD SUCCEEDED" xcodebuild build -project Chunky.xcodeproj -scheme Chunky_macOS \
+run_xcode build-macOS "BUILD SUCCEEDED" xcodebuild build -project Omacomics.xcodeproj -scheme Omacomics_macOS \
     -configuration Debug -destination "platform=macOS,arch=arm64" -derivedDataPath "$DD" CODE_SIGNING_ALLOWED=NO || exit 1
-run_xcode build-tvOS "BUILD SUCCEEDED" xcodebuild build -project Chunky.xcodeproj -scheme Chunky_tvOS \
+run_xcode build-tvOS "BUILD SUCCEEDED" xcodebuild build -project Omacomics.xcodeproj -scheme Omacomics_tvOS \
     -configuration Debug -destination "generic/platform=tvOS Simulator" -derivedDataPath "$DD" CODE_SIGNING_ALLOWED=NO || exit 1
 
 step "Info.plist"
@@ -89,18 +89,18 @@ fi
 
 if [ "$QUICK" = 0 ]; then
     step "Test unitari"
-    run_xcode unit-iOS "TEST SUCCEEDED" xcodebuild test -project Chunky.xcodeproj -scheme Chunky_iOS \
+    run_xcode unit-iOS "TEST SUCCEEDED" xcodebuild test -project Omacomics.xcodeproj -scheme Omacomics_iOS \
         -destination "platform=iOS Simulator,name=$IPHONE_NAME" -derivedDataPath "$DD" CODE_SIGNING_ALLOWED=NO || exit 1
-    run_xcode unit-macOS "TEST SUCCEEDED" xcodebuild test -project Chunky.xcodeproj -scheme Chunky_macOS \
+    run_xcode unit-macOS "TEST SUCCEEDED" xcodebuild test -project Omacomics.xcodeproj -scheme Omacomics_macOS \
         -destination "platform=macOS,arch=arm64" -derivedDataPath "$DD" CODE_SIGNING_ALLOWED=NO || exit 1
 
     if [ "$UI" = 1 ]; then
         step "Test UI (firmati: servono gli entitlement)"
         boot_simulator "$IPHONE_NAME"
         boot_simulator "$IPAD_NAME"
-        run_xcode ui-iPhone "TEST SUCCEEDED" xcodebuild test -project Chunky.xcodeproj -scheme ChunkyUI_iOS \
+        run_xcode ui-iPhone "TEST SUCCEEDED" xcodebuild test -project Omacomics.xcodeproj -scheme OmacomicsUI_iOS \
             -destination "platform=iOS Simulator,name=$IPHONE_NAME" -derivedDataPath "$DD" || exit 1
-        run_xcode ui-iPad "TEST SUCCEEDED" xcodebuild test -project Chunky.xcodeproj -scheme ChunkyUI_iOS \
+        run_xcode ui-iPad "TEST SUCCEEDED" xcodebuild test -project Omacomics.xcodeproj -scheme OmacomicsUI_iOS \
             -destination "platform=iOS Simulator,name=$IPAD_NAME" -derivedDataPath "$DD" || exit 1
     fi
 fi

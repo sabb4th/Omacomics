@@ -1,7 +1,7 @@
 #!/bin/bash
 # Verifica che i due bundle contengano solo le chiavi che gli competono.
 #
-# Serve perché finché Chunky è stato un unico target multipiattaforma, il bundle Mac
+# Serve perché finché Omacomics è stato un unico target multipiattaforma, il bundle Mac
 # riceveva UILaunchScreen / UISupportedInterfaceOrientations / UIBackgroundModes /
 # UIDeviceFamily. Sono chiavi inerti su macOS, quindi nessun compilatore le segnala:
 # senza questo controllo la regressione tornerebbe in silenzio.
@@ -13,8 +13,8 @@ set -uo pipefail
 
 DERIVED_DATA="${1:-build/DerivedData}"
 REQUIRE="${2:-both}"
-MAC_PLIST="$DERIVED_DATA/Build/Products/Debug/Chunky.app/Contents/Info.plist"
-IOS_PLIST="$DERIVED_DATA/Build/Products/Debug-iphonesimulator/Chunky.app/Info.plist"
+MAC_PLIST="$DERIVED_DATA/Build/Products/Debug/Omacomics.app/Contents/Info.plist"
+IOS_PLIST="$DERIVED_DATA/Build/Products/Debug-iphonesimulator/Omacomics.app/Info.plist"
 
 failures=0
 
@@ -44,7 +44,7 @@ if [ -f "$MAC_PLIST" ]; then
     for key in NSLocalNetworkUsageDescription NSBonjourServices; do
         require_present "$MAC_PLIST" "$key" macOS
     done
-    if [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$MAC_PLIST" 2>/dev/null)" = "com.scunio.Chunky" ]; then
+    if [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$MAC_PLIST" 2>/dev/null)" = "com.sabb4th.Omacomics" ]; then
         pass "macOS: CFBundleIdentifier invariato"
     else
         # Un bundle id diverso significa un container iCloud diverso: le librerie esistenti sparirebbero.
@@ -66,7 +66,7 @@ if [ -f "$IOS_PLIST" ]; then
     for key in NSLocalNetworkUsageDescription NSBonjourServices; do
         require_present "$IOS_PLIST" "$key" iOS
     done
-    if [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$IOS_PLIST" 2>/dev/null)" = "com.scunio.Chunky" ]; then
+    if [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$IOS_PLIST" 2>/dev/null)" = "com.sabb4th.Omacomics" ]; then
         pass "iOS: CFBundleIdentifier invariato"
     else
         fail "iOS: CFBundleIdentifier cambiato"

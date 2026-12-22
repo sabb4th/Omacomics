@@ -39,7 +39,7 @@ import urllib.error
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENV_FILE = os.path.join(ROOT, "Config", "appstoreconnect.env")
-BUNDLE_ID = "com.scunio.Chunky"
+BUNDLE_ID = "com.sabb4th.Omacomics"
 API_BASE = "https://api.appstoreconnect.apple.com/v1"
 
 

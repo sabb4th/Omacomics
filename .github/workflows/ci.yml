@@ -24,12 +24,12 @@ jobs:
       matrix:
         include:
           - name: macOS
-            scheme: Chunky_macOS
+            scheme: Omacomics_macOS
             destination: platform=macOS,arch=arm64
             testDestination: platform=macOS,arch=arm64
             require: macos
           - name: iOS
-            scheme: Chunky_iOS
+            scheme: Omacomics_iOS
             # Destinazione generica: i nomi dei simulatori cambiano tra le immagini dei
             # runner. Quando arriveranno i test (P2) servirà un device concreto.
             destination: generic/platform=iOS Simulator
@@ -63,7 +63,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build \
-            -project Chunky.xcodeproj \
+            -project Omacomics.xcodeproj \
             -scheme "${{ matrix.scheme }}" \
             -configuration Debug \
             -destination "${{ matrix.destination }}" \
@@ -79,7 +79,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild test \
-            -project Chunky.xcodeproj \
+            -project Omacomics.xcodeproj \
             -scheme "${{ matrix.scheme }}" \
             -configuration Debug \
             -destination "${{ matrix.testDestination }}" \
