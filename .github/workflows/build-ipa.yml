@@ -1,0 +1,130 @@
+name: Build Unsigned IPA (Sideload)
+
+on:
+  workflow_dispatch:
+    inputs:
+      bundle_id:
+        description: "Bundle ID opcional (deixe vazio para manter com.scunio.Chunky)"
+        required: false
+        default: ""
+
+env:
+  DERIVED_DATA: ${{ github.workspace }}/DerivedData
+
+jobs:
+  build-ipa:
+    name: Build iOS/iPadOS Unsigned IPA
+    runs-on: macos-15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          ls -1 /Applications | grep -i '^Xcode' || true
+          sudo xcode-select -s /Applications/Xcode.app
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Cache SwiftPM
+        uses: actions/cache@v4
+        with:
+          path: ~/Library/Caches/org.swift.swiftpm
+          key: ${{ runner.os }}-spm-${{ hashFiles('project.yml') }}
+          restore-keys: ${{ runner.os }}-spm-
+
+      - name: Configure sideload build (disable paid entitlements)
+        run: |
+          set -euo pipefail
+          cat > Config/Signing.local.xcconfig <<'EOF'
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) CHUNKY_SIDELOAD
+          CODE_SIGNING_ALLOWED = NO
+          CODE_SIGNING_REQUIRED = NO
+          CODE_SIGN_IDENTITY =
+          CODE_SIGN_ENTITLEMENTS =
+          DEVELOPMENT_TEAM =
+          EOF
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build Chunky_iOS (Release, unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project Chunky.xcodeproj \
+            -scheme Chunky_iOS \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$DERIVED_DATA" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            DEVELOPMENT_TEAM=""
+
+      - name: Strip paid entitlements, widget extension & package IPA
+        env:
+          CUSTOM_BUNDLE_ID: ${{ inputs.bundle_id }}
+        run: |
+          set -euo pipefail
+          APP_SRC="$DERIVED_DATA/Build/Products/Release-iphoneos/Chunky.app"
+          if [ ! -d "$APP_SRC" ]; then
+            echo "::error::App bundle not found at $APP_SRC"
+            exit 1
+          fi
+
+          STAGE_DIR="$GITHUB_WORKSPACE/build/ipa"
+          PAYLOAD_DIR="$STAGE_DIR/Payload"
+          APP_DST="$PAYLOAD_DIR/Chunky.app"
+          rm -rf "$STAGE_DIR"
+          mkdir -p "$PAYLOAD_DIR"
+          cp -R "$APP_SRC" "$APP_DST"
+
+          # Remove widget extension (requires App Groups and uses an extra App ID on free Apple IDs)
+          rm -rf "$APP_DST/PlugIns"
+          # Ensure no signature/provisioning artifacts remain
+          rm -rf "$APP_DST/_CodeSignature" "$APP_DST/embedded.mobileprovision"
+
+          PLIST="$APP_DST/Info.plist"
+          # Remove keys tied to paid capabilities (APNs remote-notification & iCloud Drive container)
+          /usr/libexec/PlistBuddy -c "Delete :UIBackgroundModes" "$PLIST" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Delete :NSUbiquitousContainers" "$PLIST" 2>/dev/null || true
+
+          if [ -n "$CUSTOM_BUNDLE_ID" ]; then
+            /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $CUSTOM_BUNDLE_ID" "$PLIST"
+          fi
+
+          # Sanity checks
+          /usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$PLIST" >/dev/null
+          if /usr/libexec/PlistBuddy -c "Print :UIBackgroundModes" "$PLIST" >/dev/null 2>&1; then
+            echo "::error::UIBackgroundModes was not removed"
+            exit 1
+          fi
+          if /usr/libexec/PlistBuddy -c "Print :NSUbiquitousContainers" "$PLIST" >/dev/null 2>&1; then
+            echo "::error::NSUbiquitousContainers was not removed"
+            exit 1
+          fi
+          if [ -d "$APP_DST/PlugIns" ]; then
+            echo "::error::PlugIns directory was not removed"
+            exit 1
+          fi
+          echo "UIDeviceFamily:"
+          /usr/libexec/PlistBuddy -c "Print :UIDeviceFamily" "$PLIST"
+
+          VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$PLIST" 2>/dev/null || echo "dev")
+          IPA_PATH="$GITHUB_WORKSPACE/build/Chunky-${VERSION}-unsigned.ipa"
+          rm -f "$IPA_PATH"
+          (cd "$STAGE_DIR" && zip -r -y -q "$IPA_PATH" Payload)
+          ls -lh "$IPA_PATH"
+          echo "IPA_PATH=$IPA_PATH" >> "$GITHUB_ENV"
+
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Chunky-iPadOS-unsigned-ipa
+          path: ${{ env.IPA_PATH }}
+          retention-days: 30
+          if-no-files-found: error

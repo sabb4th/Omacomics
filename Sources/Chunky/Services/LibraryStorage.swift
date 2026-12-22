@@ -78,7 +78,7 @@ enum LibraryStorage {
         // UI tests run without the app's iCloud entitlements. Avoid waiting on the
         // ubiquity daemon and keep their fixture storage local and deterministic.
         if isRunningUITests { return false }
-        #if os(tvOS)
+        #if os(tvOS) || CHUNKY_SIDELOAD
         return false
         #else
         availabilityLock.lock()
@@ -144,7 +144,7 @@ enum LibraryStorage {
     /// based on them. Always true on tvOS and under UI tests (fixed local roots).
     static var isRootConsistentWithICloudAvailability: Bool {
         if isRunningUITests { return true }
-        #if os(tvOS)
+        #if os(tvOS) || CHUNKY_SIDELOAD
         return true
         #else
         _ = rootFolderURL()
@@ -189,7 +189,7 @@ enum LibraryStorage {
     /// needed (may query the ubiquity daemon: keep it off the main thread at launch).
     static var sharedRootIsCloud: Bool {
         if isRunningUITests { return false }
-        #if os(tvOS)
+        #if os(tvOS) || CHUNKY_SIDELOAD
         return false
         #else
         _ = rootFolderURL()
@@ -239,6 +239,9 @@ enum LibraryStorage {
         root = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("ComicsLibrary")
         #else
+        #if CHUNKY_SIDELOAD
+        root = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        #else
         if let ubiquityURL = FileManager.default.url(forUbiquityContainerIdentifier: ubiquityContainerID) {
             // The root folder must be "Documents" (not one level below, e.g.
             // "Documents/Comics"): the message shown to the user in ICloudSyncFolderView says
@@ -249,6 +252,7 @@ enum LibraryStorage {
         } else {
             root = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         }
+        #endif
         #endif
         try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         migrateLegacyComicsSubfolderIfNeeded(newRoot: root)

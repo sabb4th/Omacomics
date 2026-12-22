@@ -194,6 +194,10 @@ struct PersistenceController {
                     forKey: NSPersistentStoreStagedMigrationManagerOptionKey
                 )
             }
+            #if CHUNKY_SIDELOAD
+            // Sideloaded builds ship without CloudKit entitlements: keep the store local-only.
+            cloudDescription.cloudKitContainerOptions = nil
+            #endif
             cloudDescription.setOption(true as NSNumber, forKey: NSPersistentHistoryTrackingKey)
             cloudDescription.setOption(true as NSNumber, forKey: NSPersistentStoreRemoteChangeNotificationPostOptionKey)
             let storeDirectory = LibraryStorage.uiTestingSandboxURL?.appendingPathComponent("Stores", isDirectory: true)

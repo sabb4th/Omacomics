@@ -104,8 +104,12 @@ struct ReadingSnapshot: Codable, Equatable {
     static let statsDays = 60
 
     static var folder: URL? {
+        #if CHUNKY_SIDELOAD
+        return nil
+        #else
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup)?
             .appendingPathComponent("Reading", isDirectory: true)
+        #endif
     }
 
     static func load(from folder: URL? = ReadingSnapshot.folder) -> ReadingSnapshot {

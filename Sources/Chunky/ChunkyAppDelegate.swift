@@ -14,7 +14,9 @@ final class ChunkyAppDelegate: NSObject, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
+        #if !CHUNKY_SIDELOAD
         application.registerForRemoteNotifications()
+        #endif
         return true
     }
 

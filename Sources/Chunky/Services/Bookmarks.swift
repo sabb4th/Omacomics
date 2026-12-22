@@ -84,9 +84,13 @@ final class Bookmarks: ObservableObject {
         }
     }
 
-    /// No iCloud store under UI tests: they must neither read nor leave bookmarks behind.
+    /// No iCloud store under UI tests or sideloaded builds without ubiquity entitlements.
     nonisolated static var defaultCloudStore: NSUbiquitousKeyValueStore? {
+        #if CHUNKY_SIDELOAD
+        return nil
+        #else
         CommandLine.arguments.contains("--uitesting") ? nil : .default
+        #endif
     }
 
     func pages(for comicID: UUID?) -> [Int] {

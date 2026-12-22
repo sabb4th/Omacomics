@@ -251,9 +251,13 @@ final class ReadingStats: ObservableObject {
         return base.appendingPathComponent("ReadingStats.json")
     }
 
-    /// No iCloud store under UI tests: they must neither read nor leave stats behind.
+    /// No iCloud store under UI tests or sideloaded builds without ubiquity entitlements.
     nonisolated static var defaultCloudStore: NSUbiquitousKeyValueStore? {
+        #if CHUNKY_SIDELOAD
+        return nil
+        #else
         CommandLine.arguments.contains("--uitesting") ? nil : .default
+        #endif
     }
 
     /// Short and free of personal data: the device family, not the name the user gave it.

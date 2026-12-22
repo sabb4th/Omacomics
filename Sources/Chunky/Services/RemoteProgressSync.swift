@@ -440,7 +440,11 @@ enum RemoteProgressSync {
             // iOS has no public entitlement-introspection API to detect the stripped build.
             if CommandLine.arguments.contains("--uitesting") { return false }
 
-            #if os(macOS)
+            #if CHUNKY_SIDELOAD
+            // Sideloaded builds strip iCloud/CloudKit entitlements; `CKContainer(identifier:)`
+            // can trap on a physical device without them.
+            return false
+            #elseif os(macOS)
             // SecTask is macOS-only (unavailable on iOS/tvOS): verified by probe that
             // `CKContainer(identifier:)` traps (SIGTRAP) instead of failing when the
             // entitlement is missing, so an explicit check is mandatory here.
