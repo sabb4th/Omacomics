@@ -49,6 +49,10 @@ final class SwitchablePageProvider: ComicPageProvider, @unchecked Sendable {
         try read { try $0.image(atPage: index) }
     }
 
+    func pageImage(atPage index: Int, maxDimension: CGFloat) throws -> PlatformImage {
+        try read { try $0.pageImage(atPage: index, maxDimension: maxDimension) }
+    }
+
     func coverImage(atPage index: Int, maxDimension: CGFloat) throws -> PlatformImage {
         try read { try $0.coverImage(atPage: index, maxDimension: maxDimension) }
     }

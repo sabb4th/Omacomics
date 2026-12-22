@@ -1,4 +1,9 @@
 import Foundation
+#if canImport(Darwin)
+import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#endif
 
 /// CBT comics: a plain TAR archive of page images (sometimes just named `.tar`).
 ///
@@ -18,10 +23,9 @@ final class TARPageProvider: ComicPageProvider {
     private let fileURL: URL
     private let pages: [Member]
     let comicInfoXML: Data?
-    /// One file handle, reads serialized: same reason as `CBZPageProvider.extractionLock`
-    /// (the two pages of a spread are loaded on different threads).
+    /// Keeps the file descriptor open for lock-free positional reads via `pread`, so both
+    /// pages of a spread and background prefetch can read concurrently without contention.
     private let handle: FileHandle
-    private let readLock = NSLock()
 
     private static let imageExtensions: Set<String> = ["jpg", "jpeg", "png", "gif", "webp", "bmp"]
     private static let blockSize = 512
@@ -55,12 +59,34 @@ final class TARPageProvider: ComicPageProvider {
 
     func rawData(atPage index: Int) throws -> Data? {
         guard pages.indices.contains(index) else { throw ComicReadError.pageOutOfRange }
-        readLock.lock()
-        defer { readLock.unlock() }
-        return try Self.read(pages[index], from: handle)
+        return try Self.preadMember(pages[index], fd: handle.fileDescriptor)
     }
 
     // MARK: - TAR parsing
+
+    private static func preadMember(_ member: Member, fd: Int32) throws -> Data {
+        guard member.size >= 0 else { throw ComicReadError.corruptArchive }
+        var data = Data(count: member.size)
+        guard member.size > 0 else { return data }
+        let succeeded = data.withUnsafeMutableBytes { rawBuffer -> Bool in
+            guard let baseAddress = rawBuffer.baseAddress else { return false }
+            var totalRead = 0
+            while totalRead < member.size {
+                let target = baseAddress.advanced(by: totalRead)
+                let count = pread(fd, target, member.size - totalRead, off_t(member.offset) + off_t(totalRead))
+                if count > 0 {
+                    totalRead += count
+                } else if count == -1 && errno == EINTR {
+                    continue
+                } else {
+                    return false
+                }
+            }
+            return true
+        }
+        guard succeeded else { throw ComicReadError.corruptArchive }
+        return data
+    }
 
     private static func read(_ member: Member, from handle: FileHandle) throws -> Data {
         try handle.seek(toOffset: member.offset)

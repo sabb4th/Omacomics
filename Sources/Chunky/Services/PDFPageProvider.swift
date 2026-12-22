@@ -8,6 +8,9 @@ import PDFKit
 
 final class PDFPageProvider: ComicPageProvider {
     private let document: PDFDocument
+    /// PDFKit/CoreGraphics page drawing on a shared `PDFDocument` is not guaranteed to be
+    /// thread-safe when prefetch and the visible spread render concurrently.
+    private let renderLock = NSLock()
 
     var pageCount: Int { document.pageCount }
 
@@ -51,12 +54,25 @@ final class PDFPageProvider: ComicPageProvider {
         try render(atPage: index) { _ in 2.0 }
     }
 
+    /// Adaptive render for on-screen display: targets `maxDimension` pixels on the long edge
+    /// instead of a fixed 2× scale that can produce ~90 MB bitmaps for large PDF pages on
+    /// 3 GB iPads.
+    func pageImage(atPage index: Int, maxDimension: CGFloat) throws -> PlatformImage {
+        try render(atPage: index) { bounds in
+            let longEdge = max(bounds.width, bounds.height, 1)
+            let adaptive = maxDimension / longEdge
+            return min(max(adaptive, 0.5), 3.0)
+        }
+    }
+
     /// A scanned page rendered at reading size is a ~90 MB bitmap: far too much to make a cover.
     func coverImage(atPage index: Int, maxDimension: CGFloat) throws -> PlatformImage {
         try render(atPage: index) { bounds in min(2.0, maxDimension / max(bounds.width, bounds.height, 1)) }
     }
 
     private func render(atPage index: Int, scale scaleFor: (CGRect) -> CGFloat) throws -> PlatformImage {
+        renderLock.lock()
+        defer { renderLock.unlock() }
         guard let page = document.page(at: index) else {
             throw ComicReadError.pageOutOfRange
         }

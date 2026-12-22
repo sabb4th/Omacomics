@@ -114,7 +114,7 @@ targets:
     info:
       path: Support/Info-iOS.plist
       properties:
-        CFBundleDisplayName: Chunky
+        CFBundleDisplayName: Omacomics
         # Interpolate, non scritte a mano: l'Info.plist lo genera XcodeGen, e senza queste due
         # righe ci metterebbe i suoi valori fissi (CFBundleVersion 1). Con
         # GENERATE_INFOPLIST_FILE = NO è il plist a vincere sui build settings, quindi il
@@ -151,8 +151,8 @@ targets:
         # `LibraryStorage.adoptFilesDroppedInLocalDocuments()` per la parte che poi li
         # registra in libreria.
         UIFileSharingEnabled: true
-        NSFaceIDUsageDescription: "Usa Face ID per sbloccare Chunky quando il blocco genitori è attivo."
-        NSLocalNetworkUsageDescription: "Chunky usa la rete locale per trovare il NAS di casa (SMB) e ricevere fumetti caricati da un browser sullo stesso Wi-Fi."
+        NSFaceIDUsageDescription: "Usa Face ID per sbloccare Omacomics quando il blocco genitori è attivo."
+        NSLocalNetworkUsageDescription: "Omacomics usa la rete locale per trovare il NAS di casa (SMB) e ricevere fumetti caricati da un browser sullo stesso Wi-Fi."
         NSBonjourServices:
           - _smb._tcp
         NSUbiquitousContainers:
@@ -238,7 +238,7 @@ targets:
     info:
       path: Support/Info-macOS.plist
       properties:
-        CFBundleDisplayName: Chunky
+        CFBundleDisplayName: Omacomics
         # Interpolate, non scritte a mano: l'Info.plist lo genera XcodeGen, e senza queste due
         # righe ci metterebbe i suoi valori fissi (CFBundleVersion 1). Con
         # GENERATE_INFOPLIST_FILE = NO è il plist a vincere sui build settings, quindi il
@@ -251,7 +251,7 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         LSApplicationCategoryType: public.app-category.entertainment
         NSHumanReadableCopyright: "MIT License"
-        NSLocalNetworkUsageDescription: "Chunky usa la rete locale per trovare il NAS di casa (SMB) e ricevere fumetti caricati da un browser sullo stesso Wi-Fi."
+        NSLocalNetworkUsageDescription: "Omacomics usa la rete locale per trovare il NAS di casa (SMB) e ricevere fumetti caricati da un browser sullo stesso Wi-Fi."
         NSBonjourServices:
           - _smb._tcp
         NSUbiquitousContainers:
@@ -335,7 +335,7 @@ targets:
     info:
       path: Support/Info-tvOS.plist
       properties:
-        CFBundleDisplayName: Chunky
+        CFBundleDisplayName: Omacomics
         # Vedi il commento gemello in Chunky_iOS/Chunky_macOS: senza queste due righe
         # XcodeGen scriverebbe CFBundleVersion 1 fisso, e Scripts/release-appstore.sh
         # non riuscirebbe a far arrivare il numero di build nel bundle.
@@ -346,7 +346,7 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: com.scunio.Chunky
             CFBundleURLSchemes: [chunky]
-        NSLocalNetworkUsageDescription: "Chunky usa la rete locale per trovare il NAS di casa (SMB) e ricevere fumetti caricati da un browser sullo stesso Wi-Fi."
+        NSLocalNetworkUsageDescription: "Omacomics usa la rete locale per trovare il NAS di casa (SMB) e ricevere fumetti caricati da un browser sullo stesso Wi-Fi."
         NSBonjourServices:
           - _smb._tcp
         # Niente NSUbiquitousContainers qui: è la chiave che rende il container visibile in
@@ -475,7 +475,7 @@ targets:
     info:
       path: Support/Info-Widgets-iOS.plist
       properties:
-        CFBundleDisplayName: Chunky
+        CFBundleDisplayName: Omacomics
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         NSExtension:
@@ -507,7 +507,7 @@ targets:
     info:
       path: Support/Info-TopShelf-tvOS.plist
       properties:
-        CFBundleDisplayName: Chunky
+        CFBundleDisplayName: Omacomics
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         UIRequiredDeviceCapabilities:

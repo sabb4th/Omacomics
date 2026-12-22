@@ -1,6 +1,9 @@
 import CoreGraphics
 import Foundation
 import ImageIO
+#if os(iOS) || os(tvOS)
+import os.proc
+#endif
 #if canImport(UIKit)
 import UIKit
 #elseif canImport(AppKit)
@@ -10,11 +13,15 @@ import AppKit
 /// Cache of already-processed page images (crop, upscaling, tint), with prefetch around
 /// an index.
 ///
-/// It exists to solve a specific problem with the macOS pager: without a cache, every page
+/// It exists to solve a specific problem with the pager: without a cache, every page
 /// change recreates the view and re-decodes from disk (a spinner on every page), because
 /// `provider.image(atPage:)` has no memory of its own — every call re-extracts and re-decodes.
 /// With the cache, prefetch around the current page almost always finishes before
 /// the user turns the page, so the next request finds the result already ready.
+///
+/// The actor itself only guards cache metadata (LRU, byte budget, in-flight deduplication):
+/// heavy extraction, decoding, and GPU/Core Image filtering run outside the actor so a
+/// background prefetch never stalls an urgent visible-page request.
 ///
 /// `PlatformImage` (`UIImage`/`NSImage`) isn't `Sendable`; crossing the actor
 /// boundary is nonetheless safe because there's no shared mutation (each image is created
@@ -24,11 +31,27 @@ actor PageImageCache {
         var autoCrop: Bool
         var autoTintContrast: Bool
         var upscaleTargetSize: CGSize?
+        /// Optional upper bound on the decoded image's long edge in pixels (hardware
+        /// downsampled via ImageIO / adaptive PDF render). `nil` decodes at full resolution.
+        var maxPixelSize: Int?
+
+        init(
+            autoCrop: Bool,
+            autoTintContrast: Bool,
+            upscaleTargetSize: CGSize?,
+            maxPixelSize: Int? = nil
+        ) {
+            self.autoCrop = autoCrop
+            self.autoTintContrast = autoTintContrast
+            self.upscaleTargetSize = upscaleTargetSize
+            self.maxPixelSize = maxPixelSize
+        }
 
         static func == (lhs: ProcessingOptions, rhs: ProcessingOptions) -> Bool {
             lhs.autoCrop == rhs.autoCrop
                 && lhs.autoTintContrast == rhs.autoTintContrast
                 && lhs.upscaleTargetSize == rhs.upscaleTargetSize
+                && lhs.maxPixelSize == rhs.maxPixelSize
         }
     }
 
@@ -41,12 +64,24 @@ actor PageImageCache {
         let cost: Int
     }
 
+    private struct InFlightEntry {
+        let token: Int
+        let options: ProcessingOptions
+        let generation: Int
+        let task: Task<PlatformImage?, Never>
+    }
+
     private let provider: ComicPageProvider
     private var entries: [Int: Entry] = [:]
+    private var inFlight: [Int: InFlightEntry] = [:]
     private var accessOrder: [Int] = []
+    /// Bumped on `purge()` and full background drops so in-flight decodes from before the
+    /// invalidation cannot repopulate the cache with stale images.
+    private var generation = 0
+    private var nextLoadToken = 0
     /// A cap in bytes, not in page count: a decoded page occupies
-    /// width × height × 4, so 8 pages are ~100 MB on iPhone and more than double that on an
-    /// iPad Pro. Counting them says nothing about the memory actually committed.
+    /// width × height × 4, so 8 full-res pages are ~100 MB on iPhone and more than double that
+    /// on an iPad. Counting them says nothing about the memory actually committed.
     private let costLimit: Int
     /// Below this threshold nothing is evicted regardless: with huge pages the byte cap
     /// would shrink the cache to a single entry, causing constant re-reading.
@@ -58,12 +93,12 @@ actor PageImageCache {
     private var memoryWarningObserver: (any NSObjectProtocol)?
     private var backgroundObserver: (any NSObjectProtocol)?
 
-    #if os(macOS)
-    /// macOS: a synchronous, main-thread-readable mirror of the pages already processed, so a
-    /// freshly created `PageView` (the pager rebuilds it on every turn via `.id(currentPage)`)
-    /// can show a prefetched page on its very first frame instead of a spinner while it waits
-    /// for an `await` hop into this actor. `NSCache` is thread-safe; entries are only ever
-    /// written by the actor and only ever read elsewhere.
+    #if os(macOS) || os(iOS)
+    /// A synchronous, main-thread-readable mirror of the pages already processed, so a
+    /// freshly created `PageView` / `SpreadPairView` can show a prefetched page on its very
+    /// first frame instead of flashing a spinner while it waits for an `await` hop into this
+    /// actor. `NSCache` is thread-safe; entries are only ever written/evicted by the actor
+    /// and only ever read elsewhere.
     nonisolated let readyImages = ReadyImageStore()
 
     final class ReadyImageStore: @unchecked Sendable {
@@ -80,7 +115,11 @@ actor PageImageCache {
             let cache = NSCache<NSNumber, Box>()
             // Small on purpose: the actor's own LRU is the real budget, this only needs to
             // cover the prefetch window around the current page.
+            #if os(iOS)
+            cache.countLimit = 10
+            #else
             cache.countLimit = 12
+            #endif
             return cache
         }()
 
@@ -153,13 +192,47 @@ actor PageImageCache {
         }
     }
 
-    /// A cautious fraction of the device's RAM. It's not the *available* memory: iOS
-    /// kills apps well before it runs out, so the fraction is low and capped on top,
-    /// so as not to end up committing hundreds of MB on an iPad just because it has plenty.
+    /// A cautious fraction of the device's RAM. On iOS/iPadOS this also respects the
+    /// process's *available* memory headroom (`os_proc_available_memory`) so 3 GB devices
+    /// (e.g. iPad 8 / A12) stay well clear of jetsam kills while holding plenty of
+    /// downsampled pages.
     static func defaultCostLimit() -> Int {
         let physical = ProcessInfo.processInfo.physicalMemory
+        let isLowRAM = physical <= 3_500_000_000
+        let physicalCap = isLowRAM ? (96 * 1024 * 1024) : (192 * 1024 * 1024)
         let share = Int(min(physical / 24, UInt64(Int.max)))
-        return min(max(share, 64 * 1024 * 1024), 192 * 1024 * 1024)
+        var limit = min(max(share, 64 * 1024 * 1024), physicalCap)
+
+        #if os(iOS) || os(tvOS)
+        let available = os_proc_available_memory()
+        if available > 0 {
+            let availableBudget = available / 5
+            limit = min(limit, max(availableBudget, 48 * 1024 * 1024))
+        }
+        #endif
+        return limit
+    }
+
+    /// Recommended ImageIO/PDF decode cap (long edge in pixels) for a page displayed in
+    /// `viewportSize`. Balances crispness during light zoom with low RAM and fast decode
+    /// on 3 GB A12 iPads.
+    static func recommendedMaxPixelSize(
+        viewportSize: CGSize,
+        screenScale: CGFloat,
+        isPaired: Bool
+    ) -> Int? {
+        let maxPoint = max(viewportSize.width, viewportSize.height)
+        guard maxPoint > 0, screenScale > 0 else { return nil }
+        let displayLongEdge = maxPoint * screenScale
+        let physical = ProcessInfo.processInfo.physicalMemory
+        let isLowRAM = physical <= 3_500_000_000
+        // Paired pages share the landscape screen, so each only needs the display height
+        // plus modest zoom headroom. Single pages get extra headroom for pinch-to-zoom.
+        let multiplier: CGFloat = isLowRAM ? (isPaired ? 1.35 : 1.5) : (isPaired ? 1.6 : 2.0)
+        let ceiling = isLowRAM ? (isPaired ? 2200 : 2880) : (isPaired ? 3072 : 4096)
+        let floor = 1280
+        let target = Int((displayLongEdge * multiplier).rounded())
+        return min(max(target, floor), ceiling)
     }
 
     /// The options are part of the key, not just the index: `prefetchAroundCurrentPage` and
@@ -167,18 +240,30 @@ actor PageImageCache {
     /// viewport versus the single page's frame, which in double-page mode is about half).
     /// Without this comparison, a cache hit could return an image processed for a
     /// different size than the one requested — wrong, not just stale.
-    func image(at index: Int, options: ProcessingOptions) -> PlatformImage? {
+    func image(at index: Int, options: ProcessingOptions) async -> PlatformImage? {
         startObservingMemoryWarningsIfNeeded()
         if let cached = entries[index], cached.options == options {
             touch(index)
-            #if os(macOS)
+            #if os(macOS) || os(iOS)
             readyImages.set(cached.image, at: index, options: options)
             #endif
             return cached.image
         }
-        guard let processed = process(index: index, options: options) else { return nil }
-        store(index: index, image: processed, options: options)
-        return processed
+
+        // Reuse a matching decode already in flight (typically started by prefetch) instead of
+        // decoding the same archive entry twice.
+        if let pending = inFlight[index], pending.options == options, pending.generation == generation {
+            let result = await pending.task.value
+            if let result, entries[index]?.options == options {
+                touch(index)
+                #if os(macOS) || os(iOS)
+                readyImages.set(result, at: index, options: options)
+                #endif
+            }
+            return result
+        }
+
+        return await startAndAwaitLoad(index: index, options: options, priority: .userInitiated)
     }
 
     /// Processes ahead of time the pages within `radius` of `index`, skipping those already in cache
@@ -190,19 +275,10 @@ actor PageImageCache {
         let upper = min(pageCount - 1, index + radius)
         guard lower <= upper else { return }
         for candidate in lower...upper {
-            // `.task(id: currentPage)` in ReaderView cancels the previous batch on every
-            // page change, but an actor doesn't interrupt an already-running call on its own:
-            // without this check, flipping through pages quickly would queue up multiple 5-page
-            // batches each for positions already passed, which would still end up being
-            // processed before the `image(at:)` request for the page actually reached.
             guard !Task.isCancelled else { return }
             if let existing = entries[candidate], existing.options == options { continue }
-            guard let processed = process(index: candidate, options: options) else { continue }
-            store(index: candidate, image: processed, options: options)
-            // An actor serializes calls: without yielding here, a 5-page
-            // prefetch would keep the `image(at:)` request for the page the user
-            // just landed on queued for the entire duration of the batch, instead of the few
-            // milliseconds of a single page already ready.
+            if let pending = inFlight[candidate], pending.options == options, pending.generation == generation { continue }
+            _ = await startAndAwaitLoad(index: candidate, options: options, priority: .utility)
             await Task.yield()
         }
     }
@@ -211,19 +287,22 @@ actor PageImageCache {
     /// Processes ahead of time exactly the given pages, in the given order (the caller
     /// sorts them by distance from the current page, forward first), each with its own
     /// options — in double page a paired page and a lone one are laid out at different sizes,
-    /// so their upscaling target (part of the cache key) differs too.
+    /// so their upscaling target and decode cap (part of the cache key) differ too.
     func prefetch(_ requests: [(index: Int, options: ProcessingOptions)]) async {
+        startObservingMemoryWarningsIfNeeded()
         for request in requests {
             guard !Task.isCancelled else { return }
             if let existing = entries[request.index], existing.options == request.options {
-                #if os(macOS)
                 // Keep it warm in the synchronous mirror too (it may have been evicted there).
                 readyImages.set(existing.image, at: request.index, options: request.options)
-                #endif
                 continue
             }
-            guard let processed = process(index: request.index, options: request.options) else { continue }
-            store(index: request.index, image: processed, options: request.options)
+            if let pending = inFlight[request.index], pending.options == request.options, pending.generation == generation {
+                continue
+            }
+            // Sequential at `.utility` priority: keeps transient decode memory to a single page
+            // on 3 GB iPads while leaving performance cores free for urgent visible-page loads.
+            _ = await startAndAwaitLoad(index: request.index, options: request.options, priority: .utility)
             await Task.yield()
         }
     }
@@ -232,10 +311,13 @@ actor PageImageCache {
     /// To be called when the processing settings change (crop, tint, upscaling):
     /// the entries in cache were processed with the previous options.
     func purge() {
+        generation &+= 1
+        for (_, entry) in inFlight { entry.task.cancel() }
+        inFlight.removeAll()
         entries.removeAll()
         accessOrder.removeAll()
         totalCost = 0
-        #if os(macOS)
+        #if os(macOS) || os(iOS)
         readyImages.removeAll()
         #endif
     }
@@ -243,11 +325,29 @@ actor PageImageCache {
     /// Response to a memory warning: only the most recently used page is kept, which is
     /// the one on screen, and the prefetch is left to rebuild the rest.
     func dropAllButMostRecent(_ keep: Int = 1) {
-        guard accessOrder.count > keep else { return }
+        if keep <= 0 {
+            generation &+= 1
+            for (_, entry) in inFlight { entry.task.cancel() }
+            inFlight.removeAll()
+        }
+        guard accessOrder.count > keep else {
+            if keep <= 0 {
+                #if os(macOS) || os(iOS)
+                readyImages.removeAll()
+                #endif
+            }
+            return
+        }
         for index in accessOrder.dropLast(keep) {
             if let removed = entries.removeValue(forKey: index) { totalCost -= removed.cost }
+            #if os(macOS) || os(iOS)
+            readyImages.remove(index)
+            #endif
         }
         accessOrder = Array(accessOrder.suffix(keep))
+        #if os(macOS) || os(iOS)
+        if keep <= 0 { readyImages.removeAll() }
+        #endif
     }
 
     /// To be called before retrying a page whose read has failed: it removes nothing if
@@ -255,37 +355,46 @@ actor PageImageCache {
     /// after a partial failure — e.g. the archive was temporarily unreachable from
     /// iCloud — must not find some stale entry and return it without retrying.
     func invalidate(_ index: Int) {
+        if let pending = inFlight.removeValue(forKey: index) { pending.task.cancel() }
         if let removed = entries.removeValue(forKey: index) { totalCost -= removed.cost }
         accessOrder.removeAll { $0 == index }
-        #if os(macOS)
+        #if os(macOS) || os(iOS)
         readyImages.remove(index)
         #endif
     }
 
-    private func process(index: Int, options: ProcessingOptions) -> PlatformImage? {
-        #if os(macOS)
-        guard var loaded = Self.decodedPage(provider: provider, index: index) else { return nil }
-        #else
-        guard var loaded = try? provider.image(atPage: index) else { return nil }
-        #endif
-        if options.autoCrop {
-            loaded = ImageProcessing.autoCropWhiteBorders(loaded)
+    private func startAndAwaitLoad(
+        index: Int,
+        options: ProcessingOptions,
+        priority: TaskPriority
+    ) async -> PlatformImage? {
+        let currentGeneration = generation
+        nextLoadToken &+= 1
+        let token = nextLoadToken
+        let provider = self.provider
+        let task = Task.detached(priority: priority) { () -> PlatformImage? in
+            guard !Task.isCancelled else { return nil }
+            return Self.decodeAndProcess(provider: provider, index: index, options: options)
         }
-        if options.autoTintContrast {
-            loaded = ImageProcessing.autoTintAndContrast(loaded)
+        inFlight[index] = InFlightEntry(token: token, options: options, generation: currentGeneration, task: task)
+
+        let result = await task.value
+
+        // If a newer request for this index replaced ours (e.g. orientation changed mid-decode),
+        // don't remove the newer entry or overwrite the cache with stale options.
+        var isSuperseded = false
+        if let active = inFlight[index] {
+            if active.token == token {
+                inFlight.removeValue(forKey: index)
+            } else {
+                isSuperseded = active.options != options
+            }
         }
-        if let targetSize = options.upscaleTargetSize {
-            loaded = ImageProcessing.upscaleIfNeeded(loaded, targetSize: targetSize)
+        guard currentGeneration == generation, let result else { return nil }
+        if !isSuperseded {
+            store(index: index, image: result, options: options)
         }
-        #if os(iOS) || os(tvOS)
-        // `UIImage(data:)` decodes lazily, at first draw — on the main thread, mid page-turn.
-        // Decoding here, on the actor, is the UIKit counterpart of what `decodedPage` does
-        // with ImageIO on macOS. Falls back to the lazy image if the decode isn't possible.
-        if let prepared = loaded.preparingForDisplay() {
-            loaded = prepared
-        }
-        #endif
-        return loaded
+        return result
     }
 
     private func store(index: Int, image: PlatformImage, options: ProcessingOptions) {
@@ -294,7 +403,7 @@ actor PageImageCache {
         entries[index] = Entry(image: image, options: options, cost: cost)
         totalCost += cost
         touch(index)
-        #if os(macOS)
+        #if os(macOS) || os(iOS)
         readyImages.set(image, at: index, options: options)
         #endif
         evictIfNeeded()
@@ -305,39 +414,77 @@ actor PageImageCache {
             guard entries.count > minimumEntries, let oldest = accessOrder.first else { return }
             if let removed = entries.removeValue(forKey: oldest) { totalCost -= removed.cost }
             accessOrder.removeFirst()
-            #if os(macOS)
+            #if os(macOS) || os(iOS)
             readyImages.remove(oldest)
             #endif
         }
     }
 
-    #if os(macOS)
-    /// `NSImage(data:)` (what `provider.image(atPage:)` returns for CBZ/CBR) decodes lazily,
-    /// at first draw — i.e. on the main thread, in the middle of the page-turn animation,
-    /// however early the prefetch ran. ImageIO with `ShouldCacheImmediately` decodes here, on
-    /// the actor, at full resolution (zoom goes up to 5×, so no downsampling to the viewport)
-    /// and with the EXIF orientation applied, the same way `CoverThumbnailCache` does for
-    /// covers. Formats without raw bytes (PDF, already rendered eagerly into a bitmap) or bytes
-    /// ImageIO can't read fall back to the provider's own image.
-    private static func decodedPage(provider: ComicPageProvider, index: Int) -> PlatformImage? {
+    /// Runs off the actor so multiple urgent requests (e.g. a double-page spread on A12's
+    /// two performance cores) execute in parallel and a background prefetch never blocks them.
+    private static func decodeAndProcess(
+        provider: ComicPageProvider,
+        index: Int,
+        options: ProcessingOptions
+    ) -> PlatformImage? {
+        let decoded = decodedPage(provider: provider, index: index, maxPixelSize: options.maxPixelSize)
+        guard let initial = decoded.image else { return nil }
+
+        let processed = ImageProcessing.apply(
+            to: initial,
+            autoCrop: options.autoCrop,
+            autoTintContrast: options.autoTintContrast,
+            upscaleTargetSize: options.upscaleTargetSize
+        )
+
+        #if os(iOS) || os(tvOS)
+        // `UIImage(data:)` decodes lazily, at first draw — on the main thread, mid page-turn.
+        // Skip `preparingForDisplay()` when ImageIO already decoded eagerly with
+        // `ShouldCacheImmediately` and no Core Image filter replaced the bitmap.
+        let alreadyEager = decoded.isEagerlyDecoded && processed === initial
+        if !alreadyEager, let prepared = processed.preparingForDisplay() {
+            return prepared
+        }
+        #endif
+        return processed
+    }
+
+    /// Uses ImageIO with `ShouldCacheImmediately` (and optional hardware downsampling via
+    /// `maxPixelSize`) to decode off the main thread with EXIF orientation applied.
+    /// Formats without raw bytes (PDF) call `pageImage(atPage:maxDimension:)` so they can
+    /// render directly at the target resolution instead of allocating a huge fixed-scale bitmap.
+    private static func decodedPage(
+        provider: ComicPageProvider,
+        index: Int,
+        maxPixelSize: Int?
+    ) -> (image: PlatformImage?, isEagerlyDecoded: Bool) {
         if let data = try? provider.rawData(atPage: index),
            let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary),
            let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
            let pixelWidth = (properties[kCGImagePropertyPixelWidth] as? NSNumber)?.intValue,
            let pixelHeight = (properties[kCGImagePropertyPixelHeight] as? NSNumber)?.intValue,
-           pixelWidth > 0, pixelHeight > 0,
-           let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, [
-               kCGImageSourceCreateThumbnailFromImageAlways: true,
-               kCGImageSourceShouldCacheImmediately: true,
-               kCGImageSourceCreateThumbnailWithTransform: true,
-               kCGImageSourceThumbnailMaxPixelSize: max(pixelWidth, pixelHeight)
-           ] as CFDictionary) {
-            // Real size, not `.zero`: `Image(nsImage:)` derives the aspect ratio from it.
-            return PlatformImage(cgImage: cgImage, size: NSSize(width: cgImage.width, height: cgImage.height))
+           pixelWidth > 0, pixelHeight > 0 {
+            let sourceLongEdge = max(pixelWidth, pixelHeight)
+            let targetLongEdge = maxPixelSize.map { min(sourceLongEdge, max($0, 1)) } ?? sourceLongEdge
+            if let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, [
+                kCGImageSourceCreateThumbnailFromImageAlways: true,
+                kCGImageSourceShouldCacheImmediately: true,
+                kCGImageSourceCreateThumbnailWithTransform: true,
+                kCGImageSourceThumbnailMaxPixelSize: targetLongEdge
+            ] as CFDictionary) {
+                #if os(macOS)
+                // Real size, not `.zero`: `Image(nsImage:)` derives the aspect ratio from it.
+                return (PlatformImage(cgImage: cgImage, size: NSSize(width: cgImage.width, height: cgImage.height)), true)
+                #else
+                return (PlatformImage(cgImage: cgImage), true)
+                #endif
+            }
         }
-        return try? provider.image(atPage: index)
+        if let maxPixelSize, maxPixelSize > 0 {
+            return (try? provider.pageImage(atPage: index, maxDimension: CGFloat(maxPixelSize)), true)
+        }
+        return (try? provider.image(atPage: index), false)
     }
-    #endif
 
     /// `bytesPerRow * height` and not `width * height * 4`: it's the actual allocation, row
     /// alignment included. If the bitmap isn't reachable a large page is assumed, so

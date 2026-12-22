@@ -14,6 +14,9 @@ final class CBZPageProvider: ComicPageProvider {
     private let extractionLock = NSLock()
 
     private static let imageExtensions: Set<String> = ["jpg", "jpeg", "png", "gif", "webp", "bmp"]
+    /// Safety cap for pre-allocating extraction buffers so a malformed ZIP header cannot
+    /// trigger an out-of-memory kill on 3 GB devices.
+    private static let maxPreallocatedBytes = 64 * 1024 * 1024
 
     var pageCount: Int { entries.count }
 
@@ -50,10 +53,13 @@ final class CBZPageProvider: ComicPageProvider {
         guard entries.indices.contains(index) else {
             throw ComicReadError.pageOutOfRange
         }
+        let entry = entries[index]
         extractionLock.lock()
         defer { extractionLock.unlock() }
         var data = Data()
-        _ = try archive.extract(entries[index]) { chunk in
+        let expected = min(Int(clamping: entry.uncompressedSize), Self.maxPreallocatedBytes)
+        if expected > 0 { data.reserveCapacity(expected) }
+        _ = try archive.extract(entry) { chunk in
             data.append(chunk)
         }
         return data

@@ -31,6 +31,10 @@ protocol ComicPageProvider {
     var pageCount: Int { get }
     func image(atPage index: Int) throws -> PlatformImage
 
+    /// The page rendered for display with an upper bound on its long edge in pixels, for
+    /// formats without `rawData` (PDF). Formats with `rawData` downsample via ImageIO instead.
+    func pageImage(atPage index: Int, maxDimension: CGFloat) throws -> PlatformImage
+
     /// The page as a cover source, for formats without `rawData`: they may render it directly at
     /// about `maxDimension` pixels instead of at reading size.
     func coverImage(atPage index: Int, maxDimension: CGFloat) throws -> PlatformImage
@@ -49,6 +53,9 @@ protocol ComicPageProvider {
 }
 
 extension ComicPageProvider {
+    func pageImage(atPage index: Int, maxDimension: CGFloat) throws -> PlatformImage {
+        try image(atPage: index)
+    }
     func coverImage(atPage index: Int, maxDimension: CGFloat) throws -> PlatformImage {
         try image(atPage: index)
     }

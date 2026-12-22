@@ -132,7 +132,7 @@ struct ToolsPanelView: View {
         var components = URLComponents()
         components.scheme = "mailto"
         components.path = "support@scunio.com"
-        components.queryItems = [URLQueryItem(name: "subject", value: "Chunky – Feedback")]
+        components.queryItems = [URLQueryItem(name: "subject", value: "Omacomics – Feedback")]
         guard let url = components.url else { return }
         #if os(iOS)
         UIApplication.shared.open(url)

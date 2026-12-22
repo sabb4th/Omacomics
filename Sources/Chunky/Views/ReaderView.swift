@@ -982,16 +982,14 @@ struct ReaderContentView: View {
         // Nearest pages first, forward-biased (the next spread is by far the most likely
         // request), each with exactly the options its `PageView` will ask for.
         let pageCount = provider.pageCount
-        let offsets = [0, 1, 2, 3, -1, 4, -2]
+        // Align prefetch window to spreads: in double-page mode, fetch whole adjacent spreads
+        // so stepping forward or back hits the cache instead of half a pair.
+        let offsets = pageStep > 1 ? [0, 1, 2, 3, -2, -1, 4, 5] : [0, 1, 2, -1, 3, -2]
         var seen = Set<Int>()
         let requests: [(index: Int, options: PageImageCache.ProcessingOptions)] = offsets.compactMap { offset in
             let index = currentPage + offset
             guard index >= 0, index < pageCount, seen.insert(index).inserted else { return nil }
-            return (index, PageImageCache.ProcessingOptions(
-                autoCrop: isAutoCropEnabled,
-                autoTintContrast: isAutoTintContrastEnabled,
-                upscaleTargetSize: isUpscalingEnabled ? pageUpscaleTargetSize(for: index, pageCount: pageCount) : nil
-            ))
+            return (index, processingOptions(for: index, pageCount: pageCount))
         }
         await pageCache.prefetch(requests)
         return
@@ -1010,6 +1008,33 @@ struct ReaderContentView: View {
     }
 
     #if os(macOS) || os(iOS)
+    /// Shared processing options builder so prefetch and page views always generate matching
+    /// cache keys (including upscale target and iOS decode cap).
+    func processingOptions(for index: Int, pageCount: Int) -> PageImageCache.ProcessingOptions {
+        PageImageCache.ProcessingOptions(
+            autoCrop: isAutoCropEnabled,
+            autoTintContrast: isAutoTintContrastEnabled,
+            upscaleTargetSize: isUpscalingEnabled ? pageUpscaleTargetSize(for: index, pageCount: pageCount) : nil,
+            maxPixelSize: pageMaxPixelSize(for: index, pageCount: pageCount)
+        )
+    }
+
+    /// Decode cap in pixels: `nil` on macOS (full resolution kept), screen-aware on iOS so
+    /// 3 GB iPads (e.g. iPad 8 / A12) don't decode 96 MB bitmaps for a 2160×1620 screen.
+    func pageMaxPixelSize(for index: Int, pageCount: Int) -> Int? {
+        #if os(iOS)
+        let pag = pagination(pageCount: pageCount)
+        let isPaired = pag.showsSecondPage(from: pag.realigned(index))
+        return PageImageCache.recommendedMaxPixelSize(
+            viewportSize: viewportSize,
+            screenScale: UIScreen.current?.scale ?? 2.0,
+            isPaired: isPaired
+        )
+        #else
+        return nil
+        #endif
+    }
+
     /// The upscaling target for one page, as laid out by `PageSpreadView`: a page paired with
     /// another gets the spread's height and a 2:3 width estimate (on iOS that's exactly what
     /// `SpreadPairView` lays out), a lone page the whole viewport. Shared by the prefetch and

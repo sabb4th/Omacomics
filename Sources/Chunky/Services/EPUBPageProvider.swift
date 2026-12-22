@@ -17,6 +17,7 @@ final class EPUBPageProvider: ComicPageProvider {
     private let extractionLock = NSLock()
 
     private static let imageExtensions: Set<String> = ["jpg", "jpeg", "png", "gif", "webp", "bmp"]
+    private static let maxPreallocatedBytes = 64 * 1024 * 1024
 
     var pageCount: Int { pages.count }
 
@@ -59,10 +60,13 @@ final class EPUBPageProvider: ComicPageProvider {
 
     func rawData(atPage index: Int) throws -> Data? {
         guard pages.indices.contains(index) else { throw ComicReadError.pageOutOfRange }
+        let entry = pages[index]
         extractionLock.lock()
         defer { extractionLock.unlock() }
         var data = Data()
-        _ = try archive.extract(pages[index]) { data.append($0) }
+        let expected = min(Int(clamping: entry.uncompressedSize), Self.maxPreallocatedBytes)
+        if expected > 0 { data.reserveCapacity(expected) }
+        _ = try archive.extract(entry) { chunk in data.append(chunk) }
         return data
     }
 

@@ -63,6 +63,9 @@ struct PageSpreadView: View {
     /// cache key) — previously the prefetch guessed half the viewport while a paired page
     /// asked for `height * 2/3`, and every double-page request missed the cache.
     var upscaleTargetSize: (Int) -> CGSize? = { _ in nil }
+    /// Screen-aware decode cap in pixels (`nil` on macOS). Shared with prefetch so cache keys
+    /// match by construction.
+    var maxPixelSize: (Int) -> Int? = { _ in nil }
     #endif
 
     /// True only if this specific spread contains two pages: with `coverIsAlone`, the
@@ -95,14 +98,17 @@ struct PageSpreadView: View {
                     imageCache: imageCache,
                     isActive: isActive,
                     tapZoneOptions: tapZoneOptions,
-                    upscaleTargetSize: upscaleTargetSize
+                    upscaleTargetSize: upscaleTargetSize,
+                    maxPixelSize: maxPixelSize
                 )
                 .frame(width: proxy.size.width, height: proxy.size.height, alignment: .center)
             } else {
                 PageView(
                     provider: provider, index: leadingIndex, isDoublePage: pagination.pageStep > 1,
                     isZoomed: isZoomed, imageCache: imageCache, pairedHeight: nil, isActive: isActive,
-                    tapZoneOptions: tapZoneOptions, upscaleTargetSizeOverride: upscaleTargetSize(leadingIndex)
+                    tapZoneOptions: tapZoneOptions,
+                    upscaleTargetSizeOverride: upscaleTargetSize(leadingIndex),
+                    maxPixelSizeOverride: maxPixelSize(leadingIndex)
                 )
                 .frame(width: proxy.size.width, height: proxy.size.height, alignment: .center)
             }
@@ -163,6 +169,8 @@ private struct SpreadPairView: View {
     )
     /// See `PageSpreadView.upscaleTargetSize`: the same per-page target the prefetch uses.
     var upscaleTargetSize: (Int) -> CGSize? = { _ in nil }
+    /// See `PageSpreadView.maxPixelSize`: the same per-page decode cap the prefetch uses.
+    var maxPixelSize: (Int) -> Int? = { _ in nil }
 
     @ObservedObject private var theme = AppTheme.shared
     @AppStorage("autoCropEnabled") private var isAutoCropEnabled = false
@@ -182,12 +190,28 @@ private struct SpreadPairView: View {
         )
     }
 
+    private func options(for index: Int) -> PageImageCache.ProcessingOptions {
+        let targetSize = upscaleTargetSize(index) ?? CGSize(width: height * 2 / 3, height: height)
+        return PageImageCache.ProcessingOptions(
+            autoCrop: isAutoCropEnabled,
+            autoTintContrast: isAutoTintContrastEnabled,
+            upscaleTargetSize: isUpscalingEnabled ? targetSize : nil,
+            maxPixelSize: maxPixelSize(index)
+        )
+    }
+
+    private func displayedImage(at index: Int, loaded: PlatformImage?) -> PlatformImage? {
+        if let loaded { return loaded }
+        return imageCache?.readyImages.image(at: index, options: options(for: index))
+    }
+
     var body: some View {
         Group {
-            if let leadingImage, let trailingImage {
+            if let resolvedLeading = displayedImage(at: leadingIndex, loaded: leadingImage),
+               let resolvedTrailing = displayedImage(at: leadingIndex + 1, loaded: trailingImage) {
                 // The visual order (which page is on the left) follows the reading direction:
                 // in manga (RTL) the lower index is on the right.
-                let ordered = rightToLeft ? [trailingImage, leadingImage] : [leadingImage, trailingImage]
+                let ordered = rightToLeft ? [resolvedTrailing, resolvedLeading] : [resolvedLeading, resolvedTrailing]
                 SpreadZoomableImageView(images: ordered, isZoomed: isZoomed, isActive: isActive, tapZoneOptions: tapZoneOptions)
                     .frame(height: height)
                     .overlay(tintOverlay)
@@ -260,13 +284,13 @@ private struct SpreadPairView: View {
         let targetSize = upscaleTargetSize(index) ?? CGSize(width: height * 2 / 3, height: height)
 
         if let imageCache {
-            let options = PageImageCache.ProcessingOptions(
-                autoCrop: autoCrop,
-                autoTintContrast: autoTintContrast,
-                upscaleTargetSize: upscale ? targetSize : nil
-            )
+            let pageOptions = options(for: index)
+            if let ready = imageCache.readyImages.image(at: index, options: pageOptions) {
+                onSuccess(ready)
+                return
+            }
             Task {
-                if let loaded = await imageCache.image(at: index, options: options) {
+                if let loaded = await imageCache.image(at: index, options: pageOptions) {
                     await MainActor.run {
                         guard generation == loadGeneration else { return }
                         onSuccess(loaded)
@@ -293,16 +317,13 @@ private struct SpreadPairView: View {
                 }
                 return
             }
-            if autoCrop {
-                loaded = ImageProcessing.autoCropWhiteBorders(loaded)
-            }
-            if autoTintContrast {
-                loaded = ImageProcessing.autoTintAndContrast(loaded)
-            }
-            if upscale {
-                loaded = ImageProcessing.upscaleIfNeeded(loaded, targetSize: targetSize)
-            }
-            let final = loaded
+            loaded = ImageProcessing.apply(
+                to: loaded,
+                autoCrop: autoCrop,
+                autoTintContrast: autoTintContrast,
+                upscaleTargetSize: upscale ? targetSize : nil
+            )
+            let final = loaded.preparingForDisplay() ?? loaded
             DispatchQueue.main.async {
                 guard generation == self.loadGeneration else { return }
                 onSuccess(final)
@@ -335,6 +356,8 @@ private struct PageView: View {
     #if os(macOS) || os(iOS)
     /// See `PageSpreadView.upscaleTargetSize`. `nil` falls back to the laid-out size.
     var upscaleTargetSizeOverride: CGSize?
+    /// See `PageSpreadView.maxPixelSize`. `nil` decodes at full resolution.
+    var maxPixelSizeOverride: Int?
     #endif
     @ObservedObject private var theme = AppTheme.shared
     @AppStorage("autoCropEnabled") private var isAutoCropEnabled = false
@@ -530,12 +553,12 @@ private struct PageView: View {
         }
     }
 
-    /// The image to draw: the loaded one or, on macOS, one the prefetch already finished,
-    /// read synchronously so a prefetched page appears on the view's very first frame
+    /// The image to draw: the loaded one or one the prefetch already finished, read
+    /// synchronously so a prefetched page appears on the view's very first frame
     /// (before `onAppear`/`loadImage` even run) instead of flashing a spinner.
     private func displayedImage(targetSize: CGSize) -> PlatformImage? {
         if let image { return image }
-        #if os(macOS)
+        #if os(macOS) || os(iOS)
         return imageCache?.readyImages.image(at: index, options: processingOptions(targetSize: targetSize))
         #else
         return nil
@@ -545,13 +568,16 @@ private struct PageView: View {
     private func processingOptions(targetSize: CGSize) -> PageImageCache.ProcessingOptions {
         #if os(macOS) || os(iOS)
         let upscaleTarget = upscaleTargetSizeOverride ?? targetSize
+        let maxPixelSize = maxPixelSizeOverride
         #else
         let upscaleTarget = targetSize
+        let maxPixelSize: Int? = nil
         #endif
         return PageImageCache.ProcessingOptions(
             autoCrop: isAutoCropEnabled,
             autoTintContrast: isAutoTintContrastEnabled,
-            upscaleTargetSize: isUpscalingEnabled ? upscaleTarget : nil
+            upscaleTargetSize: isUpscalingEnabled ? upscaleTarget : nil,
+            maxPixelSize: maxPixelSize
         )
     }
 
@@ -563,11 +589,10 @@ private struct PageView: View {
         let autoTintContrast = isAutoTintContrastEnabled
 
         if let imageCache {
-            // macOS path: the cache is almost always already warm thanks to the prefetch
-            // started by `ReaderContentView` when `currentPage` changes — this call returns
-            // almost immediately instead of re-decoding from disk.
+            // The cache is almost always already warm thanks to the prefetch started by
+            // `ReaderContentView` when `currentPage` changes — read synchronously if ready.
             let options = processingOptions(targetSize: targetSize)
-            #if os(macOS)
+            #if os(macOS) || os(iOS)
             if let ready = imageCache.readyImages.image(at: index, options: options) {
                 image = ready
                 return
@@ -605,18 +630,19 @@ private struct PageView: View {
                 }
                 return
             }
-            if autoCrop {
-                loaded = ImageProcessing.autoCropWhiteBorders(loaded)
-            }
-            if autoTintContrast {
-                loaded = ImageProcessing.autoTintAndContrast(loaded)
-            }
-            if upscale {
-                loaded = ImageProcessing.upscaleIfNeeded(loaded, targetSize: targetSize)
-            }
+            loaded = ImageProcessing.apply(
+                to: loaded,
+                autoCrop: autoCrop,
+                autoTintContrast: autoTintContrast,
+                upscaleTargetSize: upscale ? targetSize : nil
+            )
+            #if os(iOS) || os(tvOS)
+            loaded = loaded.preparingForDisplay() ?? loaded
+            #endif
+            let final = loaded
             DispatchQueue.main.async {
                 guard generation == self.imageLoadGeneration else { return }
-                self.image = loaded
+                self.image = final
             }
         }
     }

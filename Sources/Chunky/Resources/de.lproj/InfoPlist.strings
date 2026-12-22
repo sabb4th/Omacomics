@@ -1,7 +1,7 @@
-"CFBundleDisplayName" = "Chunky";
-"CFBundleName" = "Chunky";
+"CFBundleDisplayName" = "Omacomics";
+"CFBundleName" = "Omacomics";
 "Comic Book RAR Archive" = "Comic-Archiv (RAR)";
 "Comic Book Zip Archive" = "Comic-Archiv (ZIP)";
-"NSFaceIDUsageDescription" = "Verwende Face ID, um Chunky zu entsperren, wenn die Kindersicherung aktiviert ist.";
-"NSLocalNetworkUsageDescription" = "Chunky verwendet dein lokales Netzwerk, um dein NAS (SMB) zu finden und Comics von einem Browser im selben WLAN zu empfangen.";
+"NSFaceIDUsageDescription" = "Verwende Face ID, um Omacomics zu entsperren, wenn die Kindersicherung aktiviert ist.";
+"NSLocalNetworkUsageDescription" = "Omacomics verwendet dein lokales Netzwerk, um dein NAS (SMB) zu finden und Comics von einem Browser im selben WLAN zu empfangen.";
 "NSHumanReadableCopyright" = "MIT-Lizenz";

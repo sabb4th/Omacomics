@@ -18,7 +18,8 @@ final class ThumbnailCache: @unchecked Sendable {
 
     init(provider: ComicPageProvider) {
         self.provider = provider
-        cache.countLimit = 400
+        // Fewer kept on 3 GB devices (iPad 8 / A12): the grid re-decodes cheaply via ImageIO.
+        cache.countLimit = ProcessInfo.processInfo.physicalMemory <= 3_500_000_000 ? 160 : 400
     }
 
     func cached(_ page: Int) -> PlatformImage? { cache.object(forKey: NSNumber(value: page)) }
@@ -38,8 +39,15 @@ final class ThumbnailCache: @unchecked Sendable {
                ] as CFDictionary) {
                 return PlatformImage.make(cgImage: cgImage)
             }
-            guard let full = try? provider.image(atPage: page), let cgImage = full.cgImageRepresentation else { return nil }
-            let scale = Double(PageThumbnails.pixelSize) / Double(max(cgImage.width, cgImage.height))
+            // Render directly at thumbnail size for formats without raw bytes (PDF) instead
+            // of allocating a full-size ~90 MB bitmap just to downscale it to 240 px.
+            guard let full = try? provider.coverImage(atPage: page, maxDimension: CGFloat(PageThumbnails.pixelSize)),
+                  let cgImage = full.cgImageRepresentation else { return nil }
+            let longEdge = max(cgImage.width, cgImage.height)
+            guard longEdge > PageThumbnails.pixelSize else {
+                return PlatformImage.make(cgImage: cgImage)
+            }
+            let scale = Double(PageThumbnails.pixelSize) / Double(longEdge)
             let width = max(Int(Double(cgImage.width) * scale), 1)
             let height = max(Int(Double(cgImage.height) * scale), 1)
             guard let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,

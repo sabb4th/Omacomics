@@ -9,7 +9,7 @@
 "3. Condivisione" = "3. Share";
 "Add account" = "Add Account";
 "Annulla" = "Cancel";
-"La lingua scelta si applica ai testi di Chunky. Le schermate e gli avvisi di sistema, incluse le richieste di autorizzazione, seguono la lingua impostata in iOS o macOS." = "Your language choice applies to Chunky’s text. System screens and alerts, including permission requests, follow the language set in iOS or macOS.";
+"La lingua scelta si applica ai testi di Chunky. Le schermate e gli avvisi di sistema, incluse le richieste di autorizzazione, seguono la lingua impostata in iOS o macOS." = "Your language choice applies to Omacomics’s text. System screens and alerts, including permission requests, follow the language set in iOS or macOS.";
 "Lingua" = "Language";
 "Lingua del dispositivo" = "Device Language";
 "Apre il selettore file del sistema: i servizi cloud compaiono lì solo se hai le loro app installate." = "Opens the system file picker. Cloud services appear there only if their apps are installed.";
@@ -23,31 +23,31 @@
 "Automazione" = "Automation";
 "Avanzate" = "Advanced";
 "Blocco automatico" = "Auto-Lock";
-"Chunky è bloccata" = "Chunky Is Locked";
-"Chunky è bloccato dalle Impostazioni di sistema: senza questo permesso non raggiungiamo il NAS. Non serve reinserire nulla, basta attivarlo e tornare qui." = "Chunky is blocked by System Settings and can't reach the NAS without this permission. You don't need to enter anything again—turn it on and come back here.";
-"Chunky log diagnostico" = "Chunky Diagnostic Log";
-"Chunky non è riuscito a leggere la libreria. Riprova tra poco." = "Chunky couldn't read the library. Try again in a moment.";
+"Chunky è bloccata" = "Omacomics Is Locked";
+"Chunky è bloccato dalle Impostazioni di sistema: senza questo permesso non raggiungiamo il NAS. Non serve reinserire nulla, basta attivarlo e tornare qui." = "Omacomics is blocked by System Settings and can't reach the NAS without this permission. You don't need to enter anything again—turn it on and come back here.";
+"Chunky log diagnostico" = "Omacomics Diagnostic Log";
+"Chunky non è riuscito a leggere la libreria. Riprova tra poco." = "Omacomics couldn't read the library. Try again in a moment.";
 "Codice errato" = "Incorrect Passcode";
 "Con \"Pre-cache\" attivo, ogni fumetto nuovo trovato viene scaricato subito per intero, invece di aspettare che lo apri: non esiste un modo per leggere solo titolo/copertina senza scaricare tutto il file, quindi su librerie grandi può consumare parecchia banda." = "When Pre-cache is on, each newly found comic is downloaded in full right away instead of waiting until you open it. The title and cover can't be read without downloading the whole file, so large libraries may use a lot of bandwidth.";
 "Con il server attivo, apri l'indirizzo qui sotto da un browser su un computer collegato alla stessa rete Wi-Fi per caricare fumetti direttamente nella libreria." = "While the server is running, open the address below in a browser on a computer connected to the same Wi-Fi network to upload comics directly to your library.";
 "Condivisioni trovate" = "Shares Found";
 "Continuare con:" = "Continue with:";
-"Decide se Chunky si blocca automaticamente ogni volta che esci dall'app (es. per rispondere a una notifica), oltre al blocco attivato dal riavvio dell'app." = "Choose whether Chunky locks whenever you leave the app (for example, to respond to a notification), in addition to locking when the app restarts.";
+"Decide se Chunky si blocca automaticamente ogni volta che esci dall'app (es. per rispondere a una notifica), oltre al blocco attivato dal riavvio dell'app." = "Choose whether Omacomics locks whenever you leave the app (for example, to respond to a notification), in addition to locking when the app restarts.";
 "Diagnostica avanzata" = "Advanced Diagnostics";
 "Downloaded" = "Downloaded";
 "Fine" = "Done";
 "Fine del fumetto" = "End of Comic";
 "Fumetti nella libreria" = "Comics in Library";
 "I tuoi account" = "Your Accounts";
-"Il blocco genitori impedisce di aprire Chunky senza inserire il codice, o Face ID/Touch ID se abilitato. Non protegge da un utente sufficientemente determinato: serve a scoraggiare gli accessi accidentali." = "Parental Lock prevents opening Chunky without the passcode, or Face ID/Touch ID if enabled. It isn't designed to stop a determined user; it helps prevent accidental access.";
+"Il blocco genitori impedisce di aprire Chunky senza inserire il codice, o Face ID/Touch ID se abilitato. Non protegge da un utente sufficientemente determinato: serve a scoraggiare gli accessi accidentali." = "Parental Lock prevents opening Omacomics without the passcode, or Face ID/Touch ID if enabled. It isn't designed to stop a determined user; it helps prevent accidental access.";
 "Inserisci un URL valido, comprensivo di http:// o https://" = "Enter a valid URL, including http:// or https://.";
 "Porta non valida." = "Invalid port.";
 "Connesso in %.0f ms · ~%.1f MB/s" = "Connected in %.0f ms · ~%.1f MB/s";
 "Connesso in %.0f ms (nessun fumetto trovato per misurare il download)" = "Connected in %.0f ms (no comic found to measure download speed).";
 "Connessione non riuscita: %@" = "Connection failed: %@";
 "%d file ricevuti." = "%d files received.";
-"Chunky — Importa fumetti" = "Chunky — Upload Comics";
-"Importa fumetti in Chunky" = "Upload Comics to Chunky";
+"Chunky — Importa fumetti" = "Omacomics — Upload Comics";
+"Importa fumetti in Chunky" = "Upload Comics to Omacomics";
 "Scegli uno o più fumetti (CBZ, CBR, CB7, CBT, PDF) dal tuo computer." = "Choose one or more comics (CBZ, CBR, CB7, CBT, PDF) from your computer.";
 "Carica" = "Upload";
 "Caricamento in corso…" = "Uploading…";
@@ -122,9 +122,9 @@
 "Ora in lettura" = "Now Reading";
 "Pagina %@ di %@" = "Page %@ of %@";
 "Pagina %@ su un altro dispositivo" = "Page %@ on Another Device";
-"Percorso: Impostazioni → App → Chunky → \"Rete locale\"." = "Go to Settings → Apps → Chunky → \"Local Network.\"";
-"Percorso: Impostazioni → Privacy e sicurezza → Rete locale → Chunky." = "Go to Settings → Privacy & Security → Local Network → Chunky.";
-"Percorso: Impostazioni di Sistema → Privacy e sicurezza → Rete locale → Chunky." = "Go to System Settings → Privacy & Security → Local Network → Chunky.";
+"Percorso: Impostazioni → App → Chunky → \"Rete locale\"." = "Go to Settings → Apps → Omacomics → \"Local Network.\"";
+"Percorso: Impostazioni → Privacy e sicurezza → Rete locale → Chunky." = "Go to Settings → Privacy & Security → Local Network → Omacomics.";
+"Percorso: Impostazioni di Sistema → Privacy e sicurezza → Rete locale → Chunky." = "Go to System Settings → Privacy & Security → Local Network → Omacomics.";
 "Personalizza i colori della libreria. \"Predefinito\" segue la modalità chiara/scura di sistema." = "Customize the library colors. \"Default\" follows the system's light or dark appearance.";
 "Personalizza i colori della libreria. La freccia accanto a un colore lo riporta a quello di sistema, che segue la modalità chiara/scura." = "Customize the library's colors. The arrow next to a color resets it to the system one, which follows light/dark mode.";
 "Potrebbe essere stato rimosso dalla libreria." = "It may have been removed from the library.";
@@ -137,7 +137,7 @@
 "Scarica senza aprire" = "Download without opening";
 "Se hai già una libreria su iPhone o Mac con lo stesso Apple ID, comparirà qui automaticamente. Altrimenti apri \"Account\" per caricare fumetti da un browser sulla stessa rete." = "If you already have a library on an iPhone or Mac signed in to the same Apple Account, it will appear here automatically. Otherwise, open \"Account\" to upload comics from a browser on the same network.";
 "Serve l'accesso alla rete locale" = "Local Network Access Required";
-"Serve l'accesso alla rete locale: Impostazioni → App → Chunky → \"Rete locale\". Torna qui dopo averlo attivato." = "Local Network access is required. Go to Settings → Apps → Chunky → \"Local Network,\" then return here.";
+"Serve l'accesso alla rete locale: Impostazioni → App → Chunky → \"Rete locale\". Torna qui dopo averlo attivato." = "Local Network access is required. Go to Settings → Apps → Omacomics → \"Local Network,\" then return here.";
 "Server" = "Server";
 "Server locale" = "Local Server";
 "La direzione predefinita si applica ai nuovi fumetti importati. Puoi comunque cambiarla per ogni fumetto dal lettore." = "The default direction applies to newly imported comics. You can still change it for each comic from the reader.";
@@ -152,7 +152,7 @@
 "Download in corso" = "Downloading";
 "Tipo di account" = "Account Type";
 "Tocca il NAS in \"Trovati in rete\" se compare, altrimenti scrivi l'indirizzo a mano. Poi premi \"Sfoglia condivisioni\" e scegli dall'elenco reale del NAS." = "Tap the NAS under \"Found on Network\" if it appears, or enter its address manually. Then tap \"Browse Shares\" and choose from the NAS's actual list.";
-"Scegli il NAS se compare sopra, altrimenti scrivi l'indirizzo a mano (es. 192.168.1.10). Alla prima ricerca il sistema chiede l'accesso alla \"Rete locale\": scegli Consenti, altrimenti Chunky non può raggiungere il NAS." = "Choose the NAS if it appears above, otherwise type its address (e.g. 192.168.1.10). On the first search the system asks for \"Local Network\" access: choose Allow, otherwise Chunky can't reach the NAS.";
+"Scegli il NAS se compare sopra, altrimenti scrivi l'indirizzo a mano (es. 192.168.1.10). Alla prima ricerca il sistema chiede l'accesso alla \"Rete locale\": scegli Consenti, altrimenti Chunky non può raggiungere il NAS." = "Choose the NAS if it appears above, otherwise type its address (e.g. 192.168.1.10). On the first search the system asks for \"Local Network\" access: choose Allow, otherwise Omacomics can't reach the NAS.";
 "Trascina per selezionare un'area da condividere" = "Drag to select an area to share";
 "Trovati in rete" = "Found on Network";
 "TUTTI I FUMETTI (%@)" = "ALL COMICS (%@)";
@@ -205,7 +205,7 @@
 "%@%%" = "%@%%";
 "Account" = "Account";
 "Auto" = "Auto";
-"Chunky" = "Chunky";
+"Chunky" = "Omacomics";
 "Done" = "Done";
 "http://%@:8281" = "http://%@:8281";
 "Log" = "Log";
@@ -343,7 +343,7 @@
 "Pagine singole" = "Single Pages";
 "Personalizza" = "Customize";
 "Preferiti" = "Favorites";
-"Quando lascio Chunky" = "When I Leave Chunky";
+"Quando lascio Chunky" = "When I Leave Omacomics";
 "Raggruppa per serie" = "Group by Series";
 "Raggruppato" = "Grouped";
 "Ricostruisci libreria" = "Rebuild Library";
@@ -409,7 +409,7 @@
 "Il server resta attivo anche se cambi scheda, finché non lo spegni qui." = "The server stays on even if you switch tabs, until you turn it off here.";
 "Inquadra il codice con la fotocamera di un telefono sulla stessa rete per aprire la pagina di caricamento." = "Scan the code with the camera of a phone on the same network to open the upload page.";
 "Inserisci il codice attuale per disattivare il blocco genitori." = "Enter the current passcode to turn off Parental Lock.";
-"La lingua scelta si applica ai testi di Chunky. Le schermate e gli avvisi di sistema, incluse le richieste di autorizzazione, seguono la lingua impostata in tvOS." = "Your language choice applies to Chunky’s text. System screens and alerts, including permission requests, follow the language set in tvOS.";
+"La lingua scelta si applica ai testi di Chunky. Le schermate e gli avvisi di sistema, incluse le richieste di autorizzazione, seguono la lingua impostata in tvOS." = "Your language choice applies to Omacomics’s text. System screens and alerts, including permission requests, follow the language set in tvOS.";
 "Layout pagine" = "Page Layout";
 "Doppia pagina" = "Two Pages";
 "Pagina singola" = "Single Page";
@@ -445,7 +445,7 @@
 "Web" = "Web";
 "es. http://192.168.1.10:8080/opds" = "e.g., http://192.168.1.10:8080/opds";
 "es. https://miocloud.example.com/…" = "e.g., https://mycloud.example.com/…";
-"Il blocco genitori impedisce di aprire Chunky senza inserire il codice. Non protegge da un utente sufficientemente determinato: serve a scoraggiare gli accessi accidentali." = "Parental Lock prevents opening Chunky without the passcode. It isn't designed to stop a determined user; it helps prevent accidental access.";
+"Il blocco genitori impedisce di aprire Chunky senza inserire il codice. Non protegge da un utente sufficientemente determinato: serve a scoraggiare gli accessi accidentali." = "Parental Lock prevents opening Omacomics without the passcode. It isn't designed to stop a determined user; it helps prevent accidental access.";
 "Impossibile salvare il codice. Riprova." = "Couldn't save the passcode. Try again.";
 "Tinta pagina (lettore)" = "Page Tint (Reader)";
 "Nessun download in corso" = "No Downloads in Progress";
@@ -464,7 +464,7 @@
 "Sblocca con Touch ID" = "Unlock with Touch ID";
 
 /* Audit fixes */
-"Sblocca Chunky" = "Unlock Chunky";
+"Sblocca Chunky" = "Unlock Omacomics";
 "Password richiesta su questo dispositivo: modifica l'account per inserirla." = "Password required on this device: edit the account to enter it.";
 "Sincronizzazione CloudKit" = "CloudKit Sync";
 "Verifica in corso…" = "Checking…";
@@ -527,7 +527,7 @@
 "Prima vanno scaricati da iCloud %@ (spazio libero: %@)." = "%@ must be downloaded from iCloud first (free space: %@).";
 "Usciranno da iCloud Drive, liberando spazio iCloud, e spariranno dagli altri tuoi dispositivi." = "They'll leave iCloud Drive, freeing iCloud storage, and disappear from your other devices.";
 "Occuperanno spazio iCloud e compariranno anche sugli altri tuoi dispositivi." = "They'll use iCloud storage and also appear on your other devices.";
-"Puoi continuare a usare Chunky mentre li sposto." = "You can keep using Chunky while they move.";
+"Puoi continuare a usare Chunky mentre li sposto." = "You can keep using Omacomics while they move.";
 "Spostato %d fumetto." = "Moved %d comic.";
 "Spostati %d fumetti." = "Moved %d comics.";
 "Non riusciti: %@ (dettagli in Diagnostica)." = "Failed: %@ (details in Diagnostics).";
@@ -549,12 +549,12 @@
 "Fumetti protetti" = "Protected Comics";
 "%d fumetto protetto" = "%d protected comic";
 "%d fumetti protetti" = "%d protected comics";
-"Blocca Chunky all'apertura" = "Lock Chunky on Launch";
+"Blocca Chunky all'apertura" = "Lock Omacomics on Launch";
 "Sblocca i fumetti protetti" = "Unlock protected comics";
 "Inserisci il codice attuale. %d fumetto protetto tornerà visibile." = "Enter the current passcode. %d protected comic will become visible again.";
 "Inserisci il codice attuale. %d fumetti protetti torneranno visibili." = "Enter the current passcode. %d protected comics will become visible again.";
-"Proteggi un fumetto dal suo menu contestuale. Al posto della copertina compare un lucchetto e serve il codice per aprirlo. Si bloccano di nuovo ogni volta che esci da Chunky. I file restano visibili in File e nel Finder." = "Protect a comic from its context menu. A padlock replaces its cover and the passcode is needed to open it. They lock again every time you leave Chunky. The files remain visible in Files and the Finder.";
-"Se dimentichi il codice puoi recuperarlo solo reinstallando Chunky, e i fumetti salvati solo su questo dispositivo andrebbero persi." = "If you forget the passcode, the only way to recover is to reinstall Chunky, and comics saved only on this device would be lost.";
+"Proteggi un fumetto dal suo menu contestuale. Al posto della copertina compare un lucchetto e serve il codice per aprirlo. Si bloccano di nuovo ogni volta che esci da Chunky. I file restano visibili in File e nel Finder." = "Protect a comic from its context menu. A padlock replaces its cover and the passcode is needed to open it. They lock again every time you leave Omacomics. The files remain visible in Files and the Finder.";
+"Se dimentichi il codice puoi recuperarlo solo reinstallando Chunky, e i fumetti salvati solo su questo dispositivo andrebbero persi." = "If you forget the passcode, the only way to recover is to reinstall Omacomics, and comics saved only on this device would be lost.";
 "Colore" = "Color";
 "iCloud Drive attivo" = "iCloud Drive On";
 "iCloud Drive non disponibile" = "iCloud Drive Unavailable";
@@ -578,7 +578,7 @@
 "Entrambi i bordi portano alla pagina successiva." = "Both edges take you to the next page.";
 "Tocca un angolo per uscire, aprire gli strumenti o passare alla doppia pagina." = "Tap a corner to exit, open the tools or switch to double page.";
 "Ravviva le pagine ingiallite e l'inchiostro sbiadito." = "Brightens yellowed pages and faded ink.";
-"Dopo aver finito un fumetto, Chunky può chiederti ogni tanto una valutazione. Disattiva per non ricevere più queste richieste." = "After you finish a comic, Chunky may occasionally ask you for a rating. Turn this off to stop these requests.";
+"Dopo aver finito un fumetto, Chunky può chiederti ogni tanto una valutazione. Disattiva per non ricevere più queste richieste." = "After you finish a comic, Omacomics may occasionally ask you for a rating. Turn this off to stop these requests.";
 "Lascia una recensione" = "Leave a Review";
 "Chiedi una valutazione" = "Ask for a Rating";
 "CONTINUA A LEGGERE" = "CONTINUE READING";
@@ -605,7 +605,7 @@
 "Continua" = "Continue";
 "Inizia" = "Get Started";
 "Mostra il benvenuto" = "Show Welcome Screen";
-"Benvenuto in Chunky" = "Welcome to Chunky";
+"Benvenuto in Chunky" = "Welcome to Omacomics";
 "I tuoi fumetti, ovunque li tieni. Per iPhone, iPad, Mac e Apple TV, senza account da creare e senza pubblicità né dati raccolti." = "Your comics, wherever you keep them. For iPhone, iPad, Mac and Apple TV, with no account to create and no ads or data collected.";
 "Porta la tua collezione" = "Bring Your Collection";
 "Importa dai tuoi file o dal computer, oppure collegati al tuo NAS o a un server di fumetti. Con iCloud la libreria resta la stessa su tutti i dispositivi." = "Import from your files or your computer, or connect to your NAS or a comics server. With iCloud your library stays the same on all your devices.";
@@ -650,7 +650,7 @@
 
 "Traduci pagina" = "Translate Page";
 "Nessun testo su questa pagina" = "No Text on This Page";
-"Chunky non ha trovato testo da tradurre in questa pagina." = "Chunky didn't find any text to translate on this page.";
+"Chunky non ha trovato testo da tradurre in questa pagina." = "Omacomics didn't find any text to translate on this page.";
 
 "Lettura per vignette" = "Panel by Panel";
 "Vignetta %lld di %lld" = "Panel %lld of %lld";
@@ -660,7 +660,7 @@
 
 "Continua a leggere" = "Continue Reading";
 "Il fumetto che stai leggendo, a un tocco." = "The comic you're reading, one tap away.";
-"Apri un fumetto in Chunky e lo ritrovi qui." = "Open a comic in Chunky and you'll find it here.";
+"Apri un fumetto in Chunky e lo ritrovi qui." = "Open a comic in Omacomics and you'll find it here.";
 
 "Da File" = "From Files";
 "Dal browser (stessa Wi-Fi)" = "From a Browser (Same Wi-Fi)";
@@ -775,7 +775,7 @@
 "Scegli la cartella…" = "Choose Folder…";
 "Scegli un'altra cartella…" = "Choose Another Folder…";
 "Questa cartella è stata collegata su un altro dispositivo: sceglila di nuovo per leggerla qui." = "This folder was linked on another device: choose it again to read it here.";
-"I fumetti restano dove sono: Chunky li legge da lì e ricorda dove sei arrivato. Se scolleghi la chiavetta li ritrovi appena la ricolleghi." = "Comics stay where they are: Chunky reads them from there and remembers where you left off. Unplug the drive and they're back as soon as you plug it in again.";
+"I fumetti restano dove sono: Chunky li legge da lì e ricorda dove sei arrivato. Se scolleghi la chiavetta li ritrovi appena la ricolleghi." = "Comics stay where they are: Omacomics reads them from there and remembers where you left off. Unplug the drive and they're back as soon as you plug it in again.";
 "Nuova cartella" = "New Folder";
 "Modifica cartella" = "Edit Folder";
 "Leggi senza copiare" = "Read Without Copying";
@@ -809,7 +809,7 @@
 "Mostrati i primi 200 risultati: scrivi altre lettere per restringere la ricerca." = "Showing the first 200 results: type more letters to narrow the search.";
 "Lettura occidentale" = "Western Reading";
 "iCloud sta ancora sincronizzando" = "iCloud is still syncing";
-"Per sicurezza ora Chunky può solo aggiungere fumetti. Riprova tra qualche istante per rimuovere quelli cancellati." = "For safety, Chunky can only add comics right now. Try again in a moment to remove the deleted ones.";
+"Per sicurezza ora Chunky può solo aggiungere fumetti. Riprova tra qualche istante per rimuovere quelli cancellati." = "For safety, Omacomics can only add comics right now. Try again in a moment to remove the deleted ones.";
 "Per dispositivo" = "By Device";
 "Questo dispositivo" = "This Device";
 "Le statistiche dei tuoi dispositivi si sommano tramite iCloud: nessun account da creare e nessun server nostro." = "Your devices’ statistics add up through iCloud: no account to create and no server of ours.";

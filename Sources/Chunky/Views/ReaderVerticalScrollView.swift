@@ -120,7 +120,11 @@ private struct VerticalPage: View {
             guard image == nil else { return }
             let loaded: UIImage?
             if let pageCache {
-                loaded = await pageCache.image(at: index, options: options)
+                if let ready = pageCache.readyImages.image(at: index, options: options) {
+                    loaded = ready
+                } else {
+                    loaded = await pageCache.image(at: index, options: options)
+                }
             } else {
                 loaded = try? provider.image(atPage: index)
             }

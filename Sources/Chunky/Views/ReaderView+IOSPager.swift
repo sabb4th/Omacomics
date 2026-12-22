@@ -114,6 +114,7 @@ extension ReaderContentView {
         var view = PageSpreadView(provider: provider, leadingIndex: start, pagination: pagination(pageCount: provider.pageCount), isZoomed: $isZoomed, imageCache: pageCache, isActive: start == currentPage, tapZoneOptions: tapZoneOptions)
         let pageCount = provider.pageCount
         view.upscaleTargetSize = { pageUpscaleTargetSize(for: $0, pageCount: pageCount) }
+        view.maxPixelSize = { pageMaxPixelSize(for: $0, pageCount: pageCount) }
         zoomLock.isEnabled = isZoomLockEnabled
         return view
             .environment(\.layoutDirection, comic.readingDirection == .rightToLeft ? .rightToLeft : .leftToRight)
@@ -173,13 +174,7 @@ extension ReaderContentView {
         return ReaderPanelView(
             provider: provider,
             pageCache: pageCache,
-            options: { index in
-                PageImageCache.ProcessingOptions(
-                    autoCrop: isAutoCropEnabled,
-                    autoTintContrast: isAutoTintContrastEnabled,
-                    upscaleTargetSize: isUpscalingEnabled ? pageUpscaleTargetSize(for: index, pageCount: pageCount) : nil
-                )
-            },
+            options: { index in processingOptions(for: index, pageCount: pageCount) },
             rightToLeft: comic.readingDirection == .rightToLeft,
             currentPage: $currentPage,
             onToggleControls: { toggleControls() },
@@ -193,13 +188,7 @@ extension ReaderContentView {
         return ReaderVerticalScrollView(
             provider: provider,
             pageCache: pageCache,
-            options: { index in
-                PageImageCache.ProcessingOptions(
-                    autoCrop: isAutoCropEnabled,
-                    autoTintContrast: isAutoTintContrastEnabled,
-                    upscaleTargetSize: isUpscalingEnabled ? pageUpscaleTargetSize(for: index, pageCount: pageCount) : nil
-                )
-            },
+            options: { index in processingOptions(for: index, pageCount: pageCount) },
             currentPage: $currentPage,
             onToggleControls: { toggleControls() },
             onReachedEnd: {

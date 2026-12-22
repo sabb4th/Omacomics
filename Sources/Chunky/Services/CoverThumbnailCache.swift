@@ -26,6 +26,10 @@ enum CoverThumbnailCache {
     private static let cache: NSCache<NSManagedObjectIDBox, PlatformImage> = {
         let cache = NSCache<NSManagedObjectIDBox, PlatformImage>()
         cache.countLimit = 400
+        // 600 px covers are ~1.4 MB each decoded: 400 of them (~560 MB) is far too much on a
+        // 3 GB iPad (A12). A byte budget keeps the library smooth without risking jetsam.
+        let isLowRAM = ProcessInfo.processInfo.physicalMemory <= 3_500_000_000
+        cache.totalCostLimit = (isLowRAM ? 80 : 200) * 1024 * 1024
         return cache
     }()
 
@@ -75,7 +79,8 @@ enum CoverThumbnailCache {
         // thumbnail (veloce e a risoluzione già dimezzata), con fallback al decode
         // completo se il formato non lo supporta.
         guard let decoded = thumbnail(from: data) ?? PlatformImage.from(data: data) else { return nil }
-        cache.setObject(decoded, forKey: key)
+        let cost = decoded.cgImageRepresentation.map { $0.bytesPerRow * $0.height } ?? 1_000_000
+        cache.setObject(decoded, forKey: key, cost: cost)
         return decoded
     }
 
