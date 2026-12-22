@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 import ImageIO
 #if os(iOS) || os(tvOS)
-import os.proc
+import os
 #endif
 #if canImport(UIKit)
 import UIKit
