@@ -1,4 +1,4 @@
-name: Omacomics
+name: OpenComics
 options:
   bundleIdPrefix: com.sabb4th
   developmentLanguage: it
@@ -43,7 +43,7 @@ packages:
 # UIBackgroundModes e TARGETED_DEVICE_FAMILY, che su macOS non significano nulla.
 # `Scripts/verify-plists.sh` verifica che non ci tornino dentro.
 #
-# I nomi Omacomics_iOS / Omacomics_macOS replicano quelli che XcodeGen generava prima,
+# I nomi OpenComics_iOS / OpenComics_macOS replicano quelli che XcodeGen generava prima,
 # così schemi, comandi e CI restano invariati.
 # ---------------------------------------------------------------------------
 targetTemplates:
@@ -52,14 +52,14 @@ targetTemplates:
   # gli entitlement iCloud servirebbe un provisioning profile che la CI non ha; in più ogni
   # run dovrebbe lanciare la UI. Così i test sono ermetici, veloci e girano ovunque.
   # Conseguenza: i test vivono nello stesso modulo del codice, quindi niente
-  # `@testable import Omacomics`.
-  OmacomicsUnitTest:
+  # `@testable import OpenComics`.
+  OpenComicsUnitTest:
     type: bundle.unit-test
     sources:
-      - path: Tests/OmacomicsTests
-      - path: Sources/Omacomics
+      - path: Tests/OpenComicsTests
+      - path: Sources/OpenComics
         excludes:
-          - OmacomicsApp.swift
+          - OpenComicsApp.swift
       - path: Sources/Shared
     dependencies:
       - package: ZIPFoundation
@@ -70,21 +70,21 @@ targetTemplates:
       base:
         SWIFT_VERSION: "5.0"
         GENERATE_INFOPLIST_FILE: true
-        SWIFT_OBJC_BRIDGING_HEADER: Sources/Omacomics/Omacomics-Bridging-Header.h
+        SWIFT_OBJC_BRIDGING_HEADER: Sources/OpenComics/OpenComics-Bridging-Header.h
 
-  OmacomicsUITest:
+  OpenComicsUITest:
     type: bundle.ui-testing
     sources:
-      - path: Tests/OmacomicsUITests
+      - path: Tests/OpenComicsUITests
     settings:
       base:
         SWIFT_VERSION: "5.0"
         GENERATE_INFOPLIST_FILE: true
 
-  OmacomicsApp:
+  OpenComicsApp:
     type: application
     sources:
-      - path: Sources/Omacomics
+      - path: Sources/OpenComics
       # Shared with the widget / Top Shelf extensions (ReadingSnapshot).
       - path: Sources/Shared
     dependencies:
@@ -95,9 +95,9 @@ targetTemplates:
         embed: true
     settings:
       base:
-        PRODUCT_NAME: Omacomics
-        SWIFT_OBJC_BRIDGING_HEADER: Sources/Omacomics/Omacomics-Bridging-Header.h
-        PRODUCT_BUNDLE_IDENTIFIER: com.sabb4th.Omacomics
+        PRODUCT_NAME: OpenComics
+        SWIFT_OBJC_BRIDGING_HEADER: Sources/OpenComics/OpenComics-Bridging-Header.h
+        PRODUCT_BUNDLE_IDENTIFIER: com.sabb4th.OpenComics
         # Versione unica per iOS, macOS e tvOS: tenere identici tutti i MARKETING_VERSION, estensioni widget e Top Shelf comprese (cercali con grep).
         # Le 1.0.8 (iOS) e 1.0.9 (macOS) sono già approvate su App Store Connect: si riparte da 1.0.10.
         MARKETING_VERSION: "1.0.25"
@@ -108,13 +108,13 @@ targetTemplates:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
 
 targets:
-  Omacomics_iOS:
+  OpenComics_iOS:
     platform: iOS
-    templates: [OmacomicsApp]
+    templates: [OpenComicsApp]
     info:
       path: Support/Info-iOS.plist
       properties:
-        CFBundleDisplayName: Omacomics
+        CFBundleDisplayName: OpenComics
         # Interpolate, non scritte a mano: l'Info.plist lo genera XcodeGen, e senza queste due
         # righe ci metterebbe i suoi valori fissi (CFBundleVersion 1). Con
         # GENERATE_INFOPLIST_FILE = NO è il plist a vincere sui build settings, quindi il
@@ -125,10 +125,10 @@ targets:
         # Niente crittografia oltre a quella di sistema (Keychain, TLS): evita che App Store
         # Connect chieda le informazioni di conformità all'esportazione a ogni upload.
         ITSAppUsesNonExemptEncryption: false
-        # omacomics://open?id=… — widgets and the Top Shelf open a comic (`ReadingSnapshot`).
+        # opencomics://open?id=… — widgets and the Top Shelf open a comic (`ReadingSnapshot`).
         CFBundleURLTypes:
-          - CFBundleURLName: com.sabb4th.Omacomics
-            CFBundleURLSchemes: [omacomics]
+          - CFBundleURLName: com.sabb4th.OpenComics
+            CFBundleURLSchemes: [opencomics]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
@@ -151,25 +151,25 @@ targets:
         # `LibraryStorage.adoptFilesDroppedInLocalDocuments()` per la parte che poi li
         # registra in libreria.
         UIFileSharingEnabled: true
-        NSFaceIDUsageDescription: "Usa Face ID per sbloccare Omacomics quando il blocco genitori è attivo."
-        NSLocalNetworkUsageDescription: "Omacomics usa la rete locale per trovare il NAS di casa (SMB) e ricevere fumetti caricati da un browser sullo stesso Wi-Fi."
+        NSFaceIDUsageDescription: "Usa Face ID per sbloccare OpenComics quando il blocco genitori è attivo."
+        NSLocalNetworkUsageDescription: "OpenComics usa la rete locale per trovare il NAS di casa (SMB) e ricevere fumetti caricati da un browser sullo stesso Wi-Fi."
         NSBonjourServices:
           - _smb._tcp
         NSUbiquitousContainers:
-          iCloud.com.sabb4th.Omacomics:
+          iCloud.com.sabb4th.OpenComics:
             NSUbiquitousContainerIsDocumentScopePublic: true
             NSUbiquitousContainerSupportedFolderLevels: Any
-            NSUbiquitousContainerName: Omacomics
+            NSUbiquitousContainerName: OpenComics
         CFBundleDocumentTypes:
           - CFBundleTypeName: Comic Archive
             LSItemContentTypes:
-              - com.sabb4th.omacomics.cbz
-              - com.sabb4th.omacomics.cbr
-              - com.sabb4th.omacomics.cbt
-              - com.sabb4th.omacomics.cb7
+              - com.sabb4th.opencomics.cbz
+              - com.sabb4th.opencomics.cbr
+              - com.sabb4th.opencomics.cbt
+              - com.sabb4th.opencomics.cb7
               - com.adobe.pdf
             LSHandlerRank: Owner
-          # System types other apps own too (Books for EPUB): Omacomics offers to open them
+          # System types other apps own too (Books for EPUB): OpenComics offers to open them
           # without claiming them.
           - CFBundleTypeName: Comic Book
             LSItemContentTypes:
@@ -182,41 +182,41 @@ targets:
               - org.gnu.gnu-zip-tar-archive
             LSHandlerRank: Alternate
         UTExportedTypeDeclarations:
-          - UTTypeIdentifier: com.sabb4th.omacomics.cbz
+          - UTTypeIdentifier: com.sabb4th.opencomics.cbz
             UTTypeDescription: Comic Book Zip Archive
             UTTypeConformsTo: [public.zip-archive]
             UTTypeTagSpecification:
               public.filename-extension: [cbz]
-          - UTTypeIdentifier: com.sabb4th.omacomics.cbr
+          - UTTypeIdentifier: com.sabb4th.opencomics.cbr
             UTTypeDescription: Comic Book RAR Archive
             UTTypeConformsTo: [public.data]
             UTTypeTagSpecification:
               public.filename-extension: [cbr]
-          - UTTypeIdentifier: com.sabb4th.omacomics.cbt
+          - UTTypeIdentifier: com.sabb4th.opencomics.cbt
             UTTypeDescription: Comic Book TAR Archive
             UTTypeConformsTo: [public.tar-archive]
             UTTypeTagSpecification:
               public.filename-extension: [cbt]
-          - UTTypeIdentifier: com.sabb4th.omacomics.cb7
+          - UTTypeIdentifier: com.sabb4th.opencomics.cb7
             UTTypeDescription: Comic Book 7-Zip Archive
             UTTypeConformsTo: [public.data, public.archive]
             UTTypeTagSpecification:
               public.filename-extension: [cb7]
     entitlements:
-      path: Support/Omacomics-iOS.entitlements
+      path: Support/OpenComics-iOS.entitlements
       properties:
         # Senza questo, SecItemAdd con kSecUseDataProtectionKeychain fallisce sul
         # dispositivo vero (errSecMissingEntitlement -34018) e le password non
         # vengono mai salvate — sul simulatore il controllo non scatta, quindi
         # in sviluppo sembrava funzionare. Vedi KeychainStore.
         keychain-access-groups:
-          - "$(AppIdentifierPrefix)com.sabb4th.Omacomics"
+          - "$(AppIdentifierPrefix)com.sabb4th.OpenComics"
         com.apple.developer.icloud-container-identifiers:
-          - iCloud.com.sabb4th.Omacomics
+          - iCloud.com.sabb4th.OpenComics
         com.apple.developer.icloud-services:
           - CloudDocuments
           - CloudKit
-        com.apple.developer.ubiquity-kvstore-identifier: "$(TeamIdentifierPrefix)com.sabb4th.Omacomics"
+        com.apple.developer.ubiquity-kvstore-identifier: "$(TeamIdentifierPrefix)com.sabb4th.OpenComics"
         # Silent push di CloudKit (sync progressi realtime): solo content-available,
         # nessun alert. `development` qui, i profili di distribuzione lo ribaltano a
         # `production` in firma. Su iOS funziona con l'UIBackgroundModes
@@ -224,21 +224,21 @@ targets:
         aps-environment: development
         # Shared with the widgets: the comics being read (`ReadingSnapshot`).
         com.apple.security.application-groups:
-          - group.com.sabb4th.Omacomics
+          - group.com.sabb4th.OpenComics
     dependencies:
-      - target: OmacomicsWidgets_iOS
+      - target: OpenComicsWidgets_iOS
     settings:
       base:
         TARGETED_DEVICE_FAMILY: "1,2"
         MARKETING_VERSION: "1.0.25"
 
-  Omacomics_macOS:
+  OpenComics_macOS:
     platform: macOS
-    templates: [OmacomicsApp]
+    templates: [OpenComicsApp]
     info:
       path: Support/Info-macOS.plist
       properties:
-        CFBundleDisplayName: Omacomics
+        CFBundleDisplayName: OpenComics
         # Interpolate, non scritte a mano: l'Info.plist lo genera XcodeGen, e senza queste due
         # righe ci metterebbe i suoi valori fissi (CFBundleVersion 1). Con
         # GENERATE_INFOPLIST_FILE = NO è il plist a vincere sui build settings, quindi il
@@ -251,24 +251,24 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         LSApplicationCategoryType: public.app-category.entertainment
         NSHumanReadableCopyright: "MIT License"
-        NSLocalNetworkUsageDescription: "Omacomics usa la rete locale per trovare il NAS di casa (SMB) e ricevere fumetti caricati da un browser sullo stesso Wi-Fi."
+        NSLocalNetworkUsageDescription: "OpenComics usa la rete locale per trovare il NAS di casa (SMB) e ricevere fumetti caricati da un browser sullo stesso Wi-Fi."
         NSBonjourServices:
           - _smb._tcp
         NSUbiquitousContainers:
-          iCloud.com.sabb4th.Omacomics:
+          iCloud.com.sabb4th.OpenComics:
             NSUbiquitousContainerIsDocumentScopePublic: true
             NSUbiquitousContainerSupportedFolderLevels: Any
-            NSUbiquitousContainerName: Omacomics
+            NSUbiquitousContainerName: OpenComics
         CFBundleDocumentTypes:
           - CFBundleTypeName: Comic Archive
             LSItemContentTypes:
-              - com.sabb4th.omacomics.cbz
-              - com.sabb4th.omacomics.cbr
-              - com.sabb4th.omacomics.cbt
-              - com.sabb4th.omacomics.cb7
+              - com.sabb4th.opencomics.cbz
+              - com.sabb4th.opencomics.cbr
+              - com.sabb4th.opencomics.cbt
+              - com.sabb4th.opencomics.cb7
               - com.adobe.pdf
             LSHandlerRank: Owner
-          # System types other apps own too (Books for EPUB): Omacomics offers to open them
+          # System types other apps own too (Books for EPUB): OpenComics offers to open them
           # without claiming them.
           - CFBundleTypeName: Comic Book
             LSItemContentTypes:
@@ -281,33 +281,33 @@ targets:
               - org.gnu.gnu-zip-tar-archive
             LSHandlerRank: Alternate
         UTExportedTypeDeclarations:
-          - UTTypeIdentifier: com.sabb4th.omacomics.cbz
+          - UTTypeIdentifier: com.sabb4th.opencomics.cbz
             UTTypeDescription: Comic Book Zip Archive
             UTTypeConformsTo: [public.zip-archive]
             UTTypeTagSpecification:
               public.filename-extension: [cbz]
-          - UTTypeIdentifier: com.sabb4th.omacomics.cbr
+          - UTTypeIdentifier: com.sabb4th.opencomics.cbr
             UTTypeDescription: Comic Book RAR Archive
             UTTypeConformsTo: [public.data]
             UTTypeTagSpecification:
               public.filename-extension: [cbr]
-          - UTTypeIdentifier: com.sabb4th.omacomics.cbt
+          - UTTypeIdentifier: com.sabb4th.opencomics.cbt
             UTTypeDescription: Comic Book TAR Archive
             UTTypeConformsTo: [public.tar-archive]
             UTTypeTagSpecification:
               public.filename-extension: [cbt]
-          - UTTypeIdentifier: com.sabb4th.omacomics.cb7
+          - UTTypeIdentifier: com.sabb4th.opencomics.cb7
             UTTypeDescription: Comic Book 7-Zip Archive
             UTTypeConformsTo: [public.data, public.archive]
             UTTypeTagSpecification:
               public.filename-extension: [cb7]
     entitlements:
-      path: Support/Omacomics-macOS.entitlements
+      path: Support/OpenComics-macOS.entitlements
       properties:
-        # Vedi commento gemello in Omacomics_iOS: senza keychain-access-groups le
+        # Vedi commento gemello in OpenComics_iOS: senza keychain-access-groups le
         # password non vengono salvate sul Mac vero (errSecMissingEntitlement).
         keychain-access-groups:
-          - "$(AppIdentifierPrefix)com.sabb4th.Omacomics"
+          - "$(AppIdentifierPrefix)com.sabb4th.OpenComics"
         # Sandbox e file-access sono chiavi macOS: su iOS erano rumore.
         com.apple.security.app-sandbox: true
         com.apple.security.files.user-selected.read-write: true
@@ -316,11 +316,11 @@ targets:
         com.apple.security.network.client: true
         com.apple.security.network.server: true
         com.apple.developer.icloud-container-identifiers:
-          - iCloud.com.sabb4th.Omacomics
+          - iCloud.com.sabb4th.OpenComics
         com.apple.developer.icloud-services:
           - CloudDocuments
           - CloudKit
-        com.apple.developer.ubiquity-kvstore-identifier: "$(TeamIdentifierPrefix)com.sabb4th.Omacomics"
+        com.apple.developer.ubiquity-kvstore-identifier: "$(TeamIdentifierPrefix)com.sabb4th.OpenComics"
         # Silent push di CloudKit per il sync progressi realtime. Su macOS la chiave ha il
         # prefisso "com.apple.developer.": la chiave nuda (spelling iOS/tvOS) non finisce
         # nel binario firmato e la registrazione alle push fallisce.
@@ -329,24 +329,24 @@ targets:
       base:
         MARKETING_VERSION: "1.0.25"
 
-  Omacomics_tvOS:
+  OpenComics_tvOS:
     platform: tvOS
-    templates: [OmacomicsApp]
+    templates: [OpenComicsApp]
     info:
       path: Support/Info-tvOS.plist
       properties:
-        CFBundleDisplayName: Omacomics
-        # Vedi il commento gemello in Omacomics_iOS/Omacomics_macOS: senza queste due righe
+        CFBundleDisplayName: OpenComics
+        # Vedi il commento gemello in OpenComics_iOS/OpenComics_macOS: senza queste due righe
         # XcodeGen scriverebbe CFBundleVersion 1 fisso, e Scripts/release-appstore.sh
         # non riuscirebbe a far arrivare il numero di build nel bundle.
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         ITSAppUsesNonExemptEncryption: false
-        # omacomics://open?id=… — widgets and the Top Shelf open a comic (`ReadingSnapshot`).
+        # opencomics://open?id=… — widgets and the Top Shelf open a comic (`ReadingSnapshot`).
         CFBundleURLTypes:
-          - CFBundleURLName: com.sabb4th.Omacomics
-            CFBundleURLSchemes: [omacomics]
-        NSLocalNetworkUsageDescription: "Omacomics usa la rete locale per trovare il NAS di casa (SMB) e ricevere fumetti caricati da un browser sullo stesso Wi-Fi."
+          - CFBundleURLName: com.sabb4th.OpenComics
+            CFBundleURLSchemes: [opencomics]
+        NSLocalNetworkUsageDescription: "OpenComics usa la rete locale per trovare il NAS di casa (SMB) e ricevere fumetti caricati da un browser sullo stesso Wi-Fi."
         NSBonjourServices:
           - _smb._tcp
         # Niente NSUbiquitousContainers qui: è la chiave che rende il container visibile in
@@ -358,13 +358,13 @@ targets:
         CFBundleDocumentTypes:
           - CFBundleTypeName: Comic Archive
             LSItemContentTypes:
-              - com.sabb4th.omacomics.cbz
-              - com.sabb4th.omacomics.cbr
-              - com.sabb4th.omacomics.cbt
-              - com.sabb4th.omacomics.cb7
+              - com.sabb4th.opencomics.cbz
+              - com.sabb4th.opencomics.cbr
+              - com.sabb4th.opencomics.cbt
+              - com.sabb4th.opencomics.cb7
               - com.adobe.pdf
             LSHandlerRank: Owner
-          # System types other apps own too (Books for EPUB): Omacomics offers to open them
+          # System types other apps own too (Books for EPUB): OpenComics offers to open them
           # without claiming them.
           - CFBundleTypeName: Comic Book
             LSItemContentTypes:
@@ -377,43 +377,43 @@ targets:
               - org.gnu.gnu-zip-tar-archive
             LSHandlerRank: Alternate
         UTExportedTypeDeclarations:
-          - UTTypeIdentifier: com.sabb4th.omacomics.cbz
+          - UTTypeIdentifier: com.sabb4th.opencomics.cbz
             UTTypeDescription: Comic Book Zip Archive
             UTTypeConformsTo: [public.zip-archive]
             UTTypeTagSpecification:
               public.filename-extension: [cbz]
-          - UTTypeIdentifier: com.sabb4th.omacomics.cbr
+          - UTTypeIdentifier: com.sabb4th.opencomics.cbr
             UTTypeDescription: Comic Book RAR Archive
             UTTypeConformsTo: [public.data]
             UTTypeTagSpecification:
               public.filename-extension: [cbr]
-          - UTTypeIdentifier: com.sabb4th.omacomics.cbt
+          - UTTypeIdentifier: com.sabb4th.opencomics.cbt
             UTTypeDescription: Comic Book TAR Archive
             UTTypeConformsTo: [public.tar-archive]
             UTTypeTagSpecification:
               public.filename-extension: [cbt]
-          - UTTypeIdentifier: com.sabb4th.omacomics.cb7
+          - UTTypeIdentifier: com.sabb4th.opencomics.cb7
             UTTypeDescription: Comic Book 7-Zip Archive
             UTTypeConformsTo: [public.data, public.archive]
             UTTypeTagSpecification:
               public.filename-extension: [cb7]
     entitlements:
-      path: Support/Omacomics-tvOS.entitlements
+      path: Support/OpenComics-tvOS.entitlements
       properties:
-        # Vedi commento gemello in Omacomics_iOS: senza keychain-access-groups le
+        # Vedi commento gemello in OpenComics_iOS: senza keychain-access-groups le
         # password non vengono salvate sull'Apple TV vera (errSecMissingEntitlement).
         keychain-access-groups:
-          - "$(AppIdentifierPrefix)com.sabb4th.Omacomics"
+          - "$(AppIdentifierPrefix)com.sabb4th.OpenComics"
         # Niente app-sandbox/network.client/network.server: sono chiavi macOS-only (il
         # sandboxing su tvOS non passa da un entitlement esplicito), Xcode le scarta in
         # fase di firma — verificato: restavano fuori dal binario firmato comunque.
         com.apple.developer.icloud-container-identifiers:
-          - iCloud.com.sabb4th.Omacomics
+          - iCloud.com.sabb4th.OpenComics
         # Solo CloudKit: CloudDocuments (iCloud Drive/ubiquity container) non è supportato
         # su tvOS, il profilo di provisioning lo scarta silenziosamente anche se dichiarato.
         com.apple.developer.icloud-services:
           - CloudKit
-        com.apple.developer.ubiquity-kvstore-identifier: "$(TeamIdentifierPrefix)com.sabb4th.Omacomics"
+        com.apple.developer.ubiquity-kvstore-identifier: "$(TeamIdentifierPrefix)com.sabb4th.OpenComics"
         # App Store Connect rifiuta un binario tvOS con icloud-services ma senza questa
         # chiave (errore 90575). Chiave nuda "aps-environment", non "com.apple.developer.…":
         # quel prefisso è lo spelling macOS, su iOS/tvOS il profilo di provisioning concede
@@ -421,93 +421,93 @@ targets:
         aps-environment: development
         # Shared with the Top Shelf extension: the comics being read (`ReadingSnapshot`).
         com.apple.security.application-groups:
-          - group.com.sabb4th.Omacomics
+          - group.com.sabb4th.OpenComics
     dependencies:
-      - target: OmacomicsTopShelf_tvOS
+      - target: OpenComicsTopShelf_tvOS
     settings:
       base:
         # tvOS usa il catalogo a icona-a-strati + Top Shelf, non il semplice "AppIcon"
         # di iOS/macOS (che non ha senso su tvOS: niente icona quadrata singola).
         ASSETCATALOG_COMPILER_APPICON_NAME: "App Icon & Top Shelf Image"
 
-  OmacomicsTests_iOS:
+  OpenComicsTests_iOS:
     platform: iOS
-    templates: [OmacomicsUnitTest]
+    templates: [OpenComicsUnitTest]
 
-  OmacomicsTests_macOS:
+  OpenComicsTests_macOS:
     platform: macOS
-    templates: [OmacomicsUnitTest]
+    templates: [OpenComicsUnitTest]
 
-  OmacomicsTests_tvOS:
+  OpenComicsTests_tvOS:
     platform: tvOS
-    templates: [OmacomicsUnitTest]
+    templates: [OpenComicsUnitTest]
 
-  OmacomicsUITests_iOS:
+  OpenComicsUITests_iOS:
     platform: iOS
-    templates: [OmacomicsUITest]
+    templates: [OpenComicsUITest]
     dependencies:
-      - target: Omacomics_iOS
+      - target: OpenComics_iOS
 
-  OmacomicsUITests_macOS:
+  OpenComicsUITests_macOS:
     platform: macOS
-    templates: [OmacomicsUITest]
+    templates: [OpenComicsUITest]
     dependencies:
-      - target: Omacomics_macOS
+      - target: OpenComics_macOS
 
-  OmacomicsUITests_tvOS:
+  OpenComicsUITests_tvOS:
     platform: tvOS
-    templates: [OmacomicsUITest]
+    templates: [OpenComicsUITest]
     dependencies:
-      - target: Omacomics_tvOS
+      - target: OpenComics_tvOS
 
   # Widget "Continua a leggere" (iPhone/iPad). Reads `ReadingSnapshot` from the App Group the
   # app writes to; never opens the library database. MARKETING_VERSION must match the app's
   # (App Store Connect rejects an extension with a different version): keep them in step.
-  OmacomicsWidgets_iOS:
+  OpenComicsWidgets_iOS:
     type: app-extension
     platform: iOS
     sources:
       - path: Extensions/Widgets
       - path: Sources/Shared
-      - path: Sources/Omacomics/Resources
+      - path: Sources/OpenComics/Resources
         includes:
           - "*.lproj/Localizable.strings"
     info:
       path: Support/Info-Widgets-iOS.plist
       properties:
-        CFBundleDisplayName: Omacomics
+        CFBundleDisplayName: OpenComics
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
-      path: Support/OmacomicsWidgets-iOS.entitlements
+      path: Support/OpenComicsWidgets-iOS.entitlements
       properties:
         com.apple.security.application-groups:
-          - group.com.sabb4th.Omacomics
+          - group.com.sabb4th.OpenComics
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.sabb4th.Omacomics.Widgets
+        PRODUCT_BUNDLE_IDENTIFIER: com.sabb4th.OpenComics.Widgets
         MARKETING_VERSION: "1.0.25"
         CURRENT_PROJECT_VERSION: "6"
         TARGETED_DEVICE_FAMILY: "1,2"
         SWIFT_VERSION: "5.0"
 
-  # Top Shelf (Apple TV): the comics being read above Omacomics's icon. Same App Group and same
+  # Top Shelf (Apple TV): the comics being read above OpenComics's icon. Same App Group and same
   # version rule as the widgets.
-  OmacomicsTopShelf_tvOS:
+  OpenComicsTopShelf_tvOS:
     type: app-extension
     platform: tvOS
     sources:
       - path: Extensions/TopShelf
       - path: Sources/Shared
-      - path: Sources/Omacomics/Resources
+      - path: Sources/OpenComics/Resources
         includes:
           - "*.lproj/Localizable.strings"
     info:
       path: Support/Info-TopShelf-tvOS.plist
       properties:
-        CFBundleDisplayName: Omacomics
+        CFBundleDisplayName: OpenComics
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         UIRequiredDeviceCapabilities:
@@ -516,79 +516,79 @@ targets:
           NSExtensionPointIdentifier: com.apple.tv-top-shelf
           NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).ContentProvider"
     entitlements:
-      path: Support/OmacomicsTopShelf-tvOS.entitlements
+      path: Support/OpenComicsTopShelf-tvOS.entitlements
       properties:
         com.apple.security.application-groups:
-          - group.com.sabb4th.Omacomics
+          - group.com.sabb4th.OpenComics
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.sabb4th.Omacomics.TopShelf
+        PRODUCT_BUNDLE_IDENTIFIER: com.sabb4th.OpenComics.TopShelf
         MARKETING_VERSION: "1.0.25"
         CURRENT_PROJECT_VERSION: "6"
         SWIFT_VERSION: "5.0"
 
 # Gli schemi sono dichiarati qui invece di lasciarli autocreare da Xcode: gli schemi
 # autocreati vivono in xcuserdata e non sono deterministici, mentre la CI deve poter
-# contare sul fatto che `-scheme Omacomics_macOS` includa davvero i target di test.
+# contare sul fatto che `-scheme OpenComics_macOS` includa davvero i target di test.
 schemes:
   # Lo schema principale esegue SOLO i test unitari, e la sua azione `test` non costruisce
   # l'app: i test unitari non ne hanno bisogno, e costruire l'app in fase di test
   # richiederebbe un provisioning profile per gli entitlement iCloud (che la CI non ha).
-  Omacomics_iOS:
+  OpenComics_iOS:
     build:
       targets:
-        Omacomics_iOS: [run, archive, profile, analyze]
-        OmacomicsTests_iOS: [test]
+        OpenComics_iOS: [run, archive, profile, analyze]
+        OpenComicsTests_iOS: [test]
     test:
       gatherCoverageData: true
-      targets: [OmacomicsTests_iOS]
+      targets: [OpenComicsTests_iOS]
     run:
       config: Debug
 
-  Omacomics_macOS:
+  OpenComics_macOS:
     build:
       targets:
-        Omacomics_macOS: [run, archive, profile, analyze]
-        OmacomicsTests_macOS: [test]
+        OpenComics_macOS: [run, archive, profile, analyze]
+        OpenComicsTests_macOS: [test]
     test:
       gatherCoverageData: true
-      targets: [OmacomicsTests_macOS]
+      targets: [OpenComicsTests_macOS]
     run:
       config: Debug
 
-  Omacomics_tvOS:
+  OpenComics_tvOS:
     build:
       targets:
-        Omacomics_tvOS: [run, archive, profile, analyze]
-        OmacomicsTests_tvOS: [test]
+        OpenComics_tvOS: [run, archive, profile, analyze]
+        OpenComicsTests_tvOS: [test]
     test:
       gatherCoverageData: true
-      targets: [OmacomicsTests_tvOS]
+      targets: [OpenComicsTests_tvOS]
     run:
       config: Debug
 
   # Gli UI test hanno bisogno dell'app vera (quindi di firma e avvio): stanno in schemi
   # separati, eseguiti dal workflow notturno e non a ogni PR.
-  OmacomicsUI_iOS:
+  OpenComicsUI_iOS:
     build:
       targets:
-        Omacomics_iOS: all
-        OmacomicsUITests_iOS: [test]
+        OpenComics_iOS: all
+        OpenComicsUITests_iOS: [test]
     test:
-      targets: [OmacomicsUITests_iOS]
+      targets: [OpenComicsUITests_iOS]
 
-  OmacomicsUI_macOS:
+  OpenComicsUI_macOS:
     build:
       targets:
-        Omacomics_macOS: all
-        OmacomicsUITests_macOS: [test]
+        OpenComics_macOS: all
+        OpenComicsUITests_macOS: [test]
     test:
-      targets: [OmacomicsUITests_macOS]
+      targets: [OpenComicsUITests_macOS]
 
-  OmacomicsUI_tvOS:
+  OpenComicsUI_tvOS:
     build:
       targets:
-        Omacomics_tvOS: all
-        OmacomicsUITests_tvOS: [test]
+        OpenComics_tvOS: all
+        OpenComicsUITests_tvOS: [test]
     test:
-      targets: [OmacomicsUITests_tvOS]
+      targets: [OpenComicsUITests_tvOS]

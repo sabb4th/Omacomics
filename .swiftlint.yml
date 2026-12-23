@@ -7,9 +7,9 @@ included:
   - Tests
 
 excluded:
-  - Tests/OmacomicsTests/Fixtures
+  - Tests/OpenComicsTests/Fixtures
   - .build
-  - Omacomics.xcodeproj
+  - OpenComics.xcodeproj
 
 # Regole disattivate perché il codice attuale le viola in modo diffuso e sistemarle
 # adesso significherebbe un diff enorme scollegato dal lavoro su macOS.

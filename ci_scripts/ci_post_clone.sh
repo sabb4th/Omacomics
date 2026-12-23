@@ -14,5 +14,5 @@ xcodegen generate
 # Xcode Cloud disattiva la risoluzione automatica dei pacchetti: serve un Package.resolved
 # nel progetto generato. Quello versionato in Config/ fissa le versioni di AMSMB2, ZIPFoundation
 # e Unrar; aggiornalo (copia da xcshareddata/swiftpm) quando cambi le dipendenze.
-mkdir -p Omacomics.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
-cp Config/Package.resolved Omacomics.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+mkdir -p OpenComics.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
+cp Config/Package.resolved OpenComics.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       bundle_id:
-        description: "Bundle ID opcional (deixe vazio para manter com.sabb4th.Omacomics)"
+        description: "Bundle ID opcional (deixe vazio para manter com.sabb4th.OpenComics)"
         required: false
         default: ""
 
@@ -39,7 +39,7 @@ jobs:
         run: |
           set -euo pipefail
           cat > Config/Signing.local.xcconfig <<'EOF'
-          SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) OMACOMICS_SIDELOAD
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) OPENCOMICS_SIDELOAD
           CODE_SIGNING_ALLOWED = NO
           CODE_SIGNING_REQUIRED = NO
           CODE_SIGN_IDENTITY =
@@ -50,12 +50,12 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
-      - name: Build Omacomics_iOS (Release, unsigned)
+      - name: Build OpenComics_iOS (Release, unsigned)
         run: |
           set -o pipefail
           xcodebuild build \
-            -project Omacomics.xcodeproj \
-            -scheme Omacomics_iOS \
+            -project OpenComics.xcodeproj \
+            -scheme OpenComics_iOS \
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -derivedDataPath "$DERIVED_DATA" \
@@ -70,7 +70,7 @@ jobs:
           CUSTOM_BUNDLE_ID: ${{ inputs.bundle_id }}
         run: |
           set -euo pipefail
-          APP_SRC="$DERIVED_DATA/Build/Products/Release-iphoneos/Omacomics.app"
+          APP_SRC="$DERIVED_DATA/Build/Products/Release-iphoneos/OpenComics.app"
           if [ ! -d "$APP_SRC" ]; then
             echo "::error::App bundle not found at $APP_SRC"
             exit 1
@@ -78,7 +78,7 @@ jobs:
 
           STAGE_DIR="$GITHUB_WORKSPACE/build/ipa"
           PAYLOAD_DIR="$STAGE_DIR/Payload"
-          APP_DST="$PAYLOAD_DIR/Omacomics.app"
+          APP_DST="$PAYLOAD_DIR/OpenComics.app"
           rm -rf "$STAGE_DIR"
           mkdir -p "$PAYLOAD_DIR"
           cp -R "$APP_SRC" "$APP_DST"
@@ -115,7 +115,7 @@ jobs:
           /usr/libexec/PlistBuddy -c "Print :UIDeviceFamily" "$PLIST"
 
           VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$PLIST" 2>/dev/null || echo "dev")
-          IPA_PATH="$GITHUB_WORKSPACE/build/Omacomics-${VERSION}-unsigned.ipa"
+          IPA_PATH="$GITHUB_WORKSPACE/build/OpenComics-${VERSION}-unsigned.ipa"
           rm -f "$IPA_PATH"
           (cd "$STAGE_DIR" && zip -r -y -q "$IPA_PATH" Payload)
           ls -lh "$IPA_PATH"
@@ -124,7 +124,7 @@ jobs:
       - name: Upload unsigned IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Omacomics-iPadOS-unsigned-ipa
+          name: OpenComics-iPadOS-unsigned-ipa
           path: ${{ env.IPA_PATH }}
           retention-days: 30
           if-no-files-found: error

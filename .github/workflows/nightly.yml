@@ -16,18 +16,18 @@ jobs:
       matrix:
         include:
           - name: macOS
-            scheme: OmacomicsUI_macOS
+            scheme: OpenComicsUI_macOS
             destination: platform=macOS,arch=arm64
             simulatorFamily: ""
           - name: iOS
-            scheme: OmacomicsUI_iOS
+            scheme: OpenComicsUI_iOS
             destination: ""
             simulatorFamily: iPhone
           # L'iPad non è ridondante: senza notch, nascondere la status bar porta l'inset
           # superiore a zero invece di lasciarlo all'altezza del notch, quindi i difetti di
           # safe area nel reader si vedono qui e quasi non si vedono su iPhone.
           - name: iPadOS
-            scheme: OmacomicsUI_iOS
+            scheme: OpenComicsUI_iOS
             destination: ""
             simulatorFamily: iPad Pro
 
@@ -103,7 +103,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild test \
-            -project Omacomics.xcodeproj \
+            -project OpenComics.xcodeproj \
             -scheme "${{ matrix.scheme }}" \
             -destination "$DESTINATION" \
             -derivedDataPath build/DerivedData \

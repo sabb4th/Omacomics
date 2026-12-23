@@ -1,7 +1,0 @@
-"CFBundleDisplayName" = "Omacomics";
-"CFBundleName" = "Omacomics";
-"Comic Book RAR Archive" = "Striparchief (RAR)";
-"Comic Book Zip Archive" = "Striparchief (ZIP)";
-"NSFaceIDUsageDescription" = "Gebruik Face ID om Omacomics te ontgrendelen wanneer ouderlijk toezicht is ingeschakeld.";
-"NSLocalNetworkUsageDescription" = "Omacomics gebruikt je lokale netwerk om je NAS (SMB) te vinden en strips te ontvangen vanuit een browser op hetzelfde wifi-netwerk.";
-"NSHumanReadableCopyright" = "MIT-licentie";

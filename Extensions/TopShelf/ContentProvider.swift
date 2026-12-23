@@ -1,6 +1,6 @@
 import TVServices
 
-/// Apple TV Top Shelf: with Omacomics in the top row of the Home Screen, the comics being read
+/// Apple TV Top Shelf: with OpenComics in the top row of the Home Screen, the comics being read
 /// appear above it; selecting one opens it straight away.
 final class ContentProvider: TVTopShelfContentProvider {
     override func loadTopShelfContent() async -> TVTopShelfContent? {

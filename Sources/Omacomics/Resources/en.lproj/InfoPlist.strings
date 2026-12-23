@@ -1,7 +1,0 @@
-"CFBundleDisplayName" = "Omacomics";
-"CFBundleName" = "Omacomics";
-"Comic Book RAR Archive" = "Comic Book RAR Archive";
-"Comic Book Zip Archive" = "Comic Book Zip Archive";
-"NSFaceIDUsageDescription" = "Use Face ID to unlock Omacomics when Parental Lock is enabled.";
-"NSLocalNetworkUsageDescription" = "Omacomics uses your local network to find your home NAS (SMB) and receive comics uploaded from a browser on the same Wi-Fi network.";
-"NSHumanReadableCopyright" = "MIT License";

@@ -1,17 +1,21 @@
 <div align="center">
-  <img src="docs/icon.png" width="120" alt="Omacomics app icon" />
+  <img src="docs/icon.png" width="120" alt="OpenComics app icon" />
 
-  # Omacomics
+  # OpenComics
 
   **A fast, native comic book reader for iOS, iPadOS, macOS, and tvOS — CBZ, CBR, and PDF, with iCloud sync, remote libraries, and a reading experience tuned for long series.**
 
+  [![Fork](https://img.shields.io/badge/fork-sabb4th%2FOpenComics-7979d8?logo=github)](https://github.com/sabb4th/OpenComics)
+  [![Upstream](https://img.shields.io/badge/upstream-Scunio%2FChunky-555555?logo=github)](https://github.com/Scunio/Chunky)
   [![Platform](https://img.shields.io/badge/platform-iOS%2017%2B%20%7C%20macOS%2014%2B%20%7C%20tvOS%2017%2B-lightgrey)](#requirements)
   [![Swift](https://img.shields.io/badge/Swift-5-orange)](#requirements)
   [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 </div>
 
-Omacomics is a SwiftUI comic/manga reader built for people with large digital libraries — CBZ and CBR archives, PDFs, and loose folders of scanned images. It runs natively on iPhone/iPad, Mac, and Apple TV, keeps your library in sync via iCloud, and can pull comics straight from WebDAV, SMB, OPDS servers, or your Mac's shared folders.
+> **Fork notice:** **OpenComics** is a personal fork maintained by [@sabb4th](https://github.com/sabb4th/OpenComics), based on the original [Chunky](https://github.com/Scunio/Chunky) project by Scunio, with iPad 8 (A12 / 3 GB RAM) rendering optimizations, Papercraft `eva01` branding, and custom reader tweaks.
+
+OpenComics is a SwiftUI comic/manga reader built for people with large digital libraries — CBZ and CBR archives, PDFs, and loose folders of scanned images. It runs natively on iPhone/iPad, Mac, and Apple TV, keeps your library in sync via iCloud, and can pull comics straight from WebDAV, SMB, OPDS servers, or your Mac's shared folders.
 
 <div align="center">
   <img src="docs/screenshots/iphone-library.png" width="18%" alt="iPhone library grid, grouped by series" />
@@ -48,7 +52,7 @@ Omacomics is a SwiftUI comic/manga reader built for people with large digital li
 - Kiosk mode with an idle-reset timer, built for shop-display or shared-device use
 - Local-only crash diagnostics via MetricKit — nothing leaves the device
 
-Omacomics is a from-scratch SwiftUI rebuild of an earlier iOS-only app of the same name, extended with macOS support, iCloud sync, remote library access, and a dedicated tvOS app along the way.
+OpenComics is a from-scratch SwiftUI rebuild of an earlier iOS-only app of the same name, extended with macOS support, iCloud sync, remote library access, and a dedicated tvOS app along the way.
 
 ## 🧰 Requirements
 
@@ -59,27 +63,27 @@ Omacomics is a from-scratch SwiftUI rebuild of an earlier iOS-only app of the sa
 ## 🚀 Getting started
 
 ```bash
-git clone https://github.com/sabb4th/Omacomics.git
-cd Omacomics
+git clone https://github.com/sabb4th/OpenComics.git
+cd OpenComics
 
 brew install xcodegen
 xcodegen generate
 
-open Omacomics.xcodeproj
+open OpenComics.xcodeproj
 ```
 
 The project is defined in [`project.yml`](project.yml) and the `.xcodeproj` is generated from it (and gitignored), so the repo stays diff-friendly. The per-platform `Info.plist` and `.entitlements` files under `Support/` are generated the same way and are likewise gitignored. **Re-run `xcodegen generate` any time `project.yml` changes** — and before opening the project after a fresh clone or a `git pull`, since targets (including the test targets) exist only in `project.yml`.
 
-`Omacomics_iOS`, `Omacomics_macOS`, and `Omacomics_tvOS` are three separate targets rather than one multiplatform target, so each ships only the Info.plist keys and entitlements that apply to it. `Scripts/verify-plists.sh <derived-data-path> [macos|ios|both]` checks that for iOS/macOS, and runs in CI.
+`OpenComics_iOS`, `OpenComics_macOS`, and `OpenComics_tvOS` are three separate targets rather than one multiplatform target, so each ships only the Info.plist keys and entitlements that apply to it. `Scripts/verify-plists.sh <derived-data-path> [macos|ios|both]` checks that for iOS/macOS, and runs in CI.
 
-Once open in Xcode, pick the `Omacomics_iOS`, `Omacomics_macOS`, or `Omacomics_tvOS` scheme and run. No signing team is configured by default — set your own in Xcode's Signing & Capabilities tab before running on a device or enabling iCloud sync. tvOS has no Files app/iCloud Drive, so it always uses remote servers (WebDAV, SMB, OPDS) or a local upload server instead — no iCloud sync there.
+Once open in Xcode, pick the `OpenComics_iOS`, `OpenComics_macOS`, or `OpenComics_tvOS` scheme and run. No signing team is configured by default — set your own in Xcode's Signing & Capabilities tab before running on a device or enabling iCloud sync. tvOS has no Files app/iCloud Drive, so it always uses remote servers (WebDAV, SMB, OPDS) or a local upload server instead — no iCloud sync there.
 
 Dependencies ([ZIPFoundation](https://github.com/weichsel/ZIPFoundation) and [Unrar.swift](https://github.com/mtgto/Unrar.swift)) are resolved automatically by Swift Package Manager on first build.
 
 ## 🗂️ Project structure
 
 ```
-Sources/Omacomics/
+Sources/OpenComics/
 ├── Views/       SwiftUI screens (library, reader, settings, accounts…)
 ├── ViewModels/  Import/library orchestration
 ├── Services/    Archive readers, iCloud, remote clients, image processing…
@@ -89,24 +93,24 @@ Sources/Omacomics/
 
 `Support/` (generated) holds the per-platform `Info.plist` and `.entitlements`; `Scripts/` holds build-verification scripts.
 
-The reader supports CBZ/CBR/PDF via a shared `ComicPageProvider` protocol (see `Sources/Omacomics/Services/ComicPageProvider.swift`), so adding a new archive format is a matter of implementing one more provider.
+The reader supports CBZ/CBR/PDF via a shared `ComicPageProvider` protocol (see `Sources/OpenComics/Services/ComicPageProvider.swift`), so adding a new archive format is a matter of implementing one more provider.
 
 ## 🧪 Tests
 
 ```bash
 xcodegen generate
-xcodebuild test -scheme Omacomics_macOS -destination 'platform=macOS'
-xcodebuild test -scheme Omacomics_iOS -destination 'platform=iOS Simulator,name=iPhone 16'
-xcodebuild test -scheme Omacomics_tvOS -destination 'platform=tvOS Simulator,name=Apple TV 4K (3rd generation)'
+xcodebuild test -scheme OpenComics_macOS -destination 'platform=macOS'
+xcodebuild test -scheme OpenComics_iOS -destination 'platform=iOS Simulator,name=iPhone 16'
+xcodebuild test -scheme OpenComics_tvOS -destination 'platform=tvOS Simulator,name=Apple TV 4K (3rd generation)'
 ```
 
 Unit tests use **Swift Testing** (`@Test` / `#expect`); UI tests use **XCTest**, since XCUITest has no Swift Testing equivalent — don't try to unify them.
 
-The unit test bundles are *not* hosted in the app: they compile the sources under test directly (everything except `OmacomicsApp.swift`). Hosting them would mean signing the app, and the iCloud entitlements need a provisioning profile that CI doesn't have. The trade-off is that tests live in the same module as the code, so there is no `@testable import Omacomics`.
+The unit test bundles are *not* hosted in the app: they compile the sources under test directly (everything except `OpenComicsApp.swift`). Hosting them would mean signing the app, and the iCloud entitlements need a provisioning profile that CI doesn't have. The trade-off is that tests live in the same module as the code, so there is no `@testable import OpenComics`.
 
-UI tests need the real app, so they live in the separate `OmacomicsUI_iOS` / `OmacomicsUI_macOS` / `OmacomicsUI_tvOS` schemes and run nightly rather than on every PR.
+UI tests need the real app, so they live in the separate `OpenComicsUI_iOS` / `OpenComicsUI_macOS` / `OpenComicsUI_tvOS` schemes and run nightly rather than on every PR.
 
-Fixtures under `Tests/OmacomicsTests/Fixtures` are committed, not generated at test time: `Unrar.swift` only decompresses, so a `.cbr` has to be checked in regardless, and one source of truth beats two. Regenerate the images and the PDF with `swift Scripts/make-fixtures.swift <output-dir>`, then re-zip.
+Fixtures under `Tests/OpenComicsTests/Fixtures` are committed, not generated at test time: `Unrar.swift` only decompresses, so a `.cbr` has to be checked in regardless, and one source of truth beats two. Regenerate the images and the PDF with `swift Scripts/make-fixtures.swift <output-dir>`, then re-zip.
 
 ## 🤝 Contributing
 
@@ -114,7 +118,7 @@ Issues and pull requests are welcome — from bug fixes to entirely new features
 
 ## 🙏 Acknowledgements
 
-Omacomics is built on [ZIPFoundation](https://github.com/weichsel/ZIPFoundation) and [Unrar.swift](https://github.com/mtgto/Unrar.swift) (both MIT). Full license texts are also bundled in-app under Settings → Licenze open source.
+OpenComics is a fork of [Chunky](https://github.com/Scunio/Chunky) by Scunio, maintained at [github.com/sabb4th/OpenComics](https://github.com/sabb4th/OpenComics). It is built on [ZIPFoundation](https://github.com/weichsel/ZIPFoundation) and [Unrar.swift](https://github.com/mtgto/Unrar.swift) (both MIT). Full license texts are also bundled in-app under Settings → Licenze open source.
 
 ## 📄 License
 

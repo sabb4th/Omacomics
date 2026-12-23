@@ -6,7 +6,7 @@ Tutto ciò che c'è oggi è gratuito. Prima dell'invio: CI verde sull'ultimo com
 verde (test UI iPhone e iPad compresi), build caricata e provata su TestFlight, testi e screenshot dello
 Store rivisti.
 
-## Release futura: introduzione del pagamento (Omacomics Pro)
+## Release futura: introduzione del pagamento (OpenComics Pro)
 
 Le cose che mancano rispetto a Glassy Comics e che aspettano questa release:
 

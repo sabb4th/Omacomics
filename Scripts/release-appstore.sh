@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Archivia Omacomics_iOS, Omacomics_macOS o Omacomics_tvOS, incrementa il build number e carica su App
+# Archivia OpenComics_iOS, OpenComics_macOS o OpenComics_tvOS, incrementa il build number e carica su App
 # Store Connect (TestFlight per iOS/tvOS, Mac App Store per macOS) tramite l'API di App Store
 # Connect. Va lanciato dalla root del repo: ./Scripts/release-appstore.sh ios|macos|tvos
 #
@@ -19,15 +19,15 @@ cd "$(dirname "$0")/.."
 PLATFORM="${1:-}"
 case "$PLATFORM" in
   ios)
-    SCHEME="Omacomics_iOS"
+    SCHEME="OpenComics_iOS"
     DESTINATION="generic/platform=iOS"
     ;;
   macos)
-    SCHEME="Omacomics_macOS"
+    SCHEME="OpenComics_macOS"
     DESTINATION="generic/platform=macOS"
     ;;
   tvos)
-    SCHEME="Omacomics_tvOS"
+    SCHEME="OpenComics_tvOS"
     DESTINATION="generic/platform=tvOS"
     ;;
   *)
@@ -63,7 +63,7 @@ EXPORT_OPTIONS_PLIST="Config/ExportOptions.plist"
 # schema di numerazione per entrambe non crea conflitti.
 BUILD_NUMBER="$(date -u +%Y%m%d%H%M)"
 
-ARCHIVE_PATH="build/Omacomics-$PLATFORM.xcarchive"
+ARCHIVE_PATH="build/OpenComics-$PLATFORM.xcarchive"
 EXPORT_PATH="build/export-$PLATFORM"
 
 echo "==> Rigenero il progetto (xcodegen)"
@@ -72,7 +72,7 @@ xcodegen generate
 echo "==> Archivio $SCHEME — build $BUILD_NUMBER"
 rm -rf "$ARCHIVE_PATH"
 xcodebuild archive \
-  -project Omacomics.xcodeproj \
+  -project OpenComics.xcodeproj \
   -scheme "$SCHEME" \
   -archivePath "$ARCHIVE_PATH" \
   -destination "$DESTINATION" \

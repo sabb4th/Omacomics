@@ -12,9 +12,9 @@ Stato: implementato. Origine: richiesta di un utente con una libreria grande e p
 
 ## Modello
 
-- `ComicEntity.storedOnDevice` (Omacomics 5): Bool **opzionale senza default**. Core Data esporta su CloudKit ogni attributo con un valore, anche se `syncable="NO"` (vedi `CloudKitSchemaSeed`), e in Production quel campo non esiste. I record sincronizzati lo lasciano `nil`, quindi non viene mai esportato; solo i record dello store `Local` lo impostano a `YES`. Non va mai assegnato `NO`.
+- `ComicEntity.storedOnDevice` (OpenComics 5): Bool **opzionale senza default**. Core Data esporta su CloudKit ogni attributo con un valore, anche se `syncable="NO"` (vedi `CloudKitSchemaSeed`), e in Production quel campo non esiste. I record sincronizzati lo lasciano `nil`, quindi non viene mai esportato; solo i record dello store `Local` lo impostano a `YES`. Non va mai assegnato `NO`.
 - I fumetti sul dispositivo vanno nello store `Local`, mai sincronizzato. Se restassero nello store sincronizzato, il loro record arriverebbe a dispositivi che non avranno mai il file. Dopo `MissingFileGrace` il rebuild di quei dispositivi li cancellerebbe, la cancellazione tornerebbe indietro e il file verrebbe registrato di nuovo con il progresso azzerato.
-- Migrazione: stage leggero `[Omacomics 5]` dopo lo stage custom delle copertine (`Omacomics 4` non può comparire in due stage). È verificata dal test end-to-end in `PersistenceMigrationTests`, che va lanciato con `-DOMACOMICS_RUN_PERSISTENCE_MIGRATION_TESTS`.
+- Migrazione: stage leggero `[OpenComics 5]` dopo lo stage custom delle copertine (`OpenComics 4` non può comparire in due stage). È verificata dal test end-to-end in `PersistenceMigrationTests`, che va lanciato con `-DOPENCOMICS_RUN_PERSISTENCE_MIGRATION_TESTS`.
 - Un record salvato non può cambiare store: `ComicEntity.recreate` crea una copia nell'altro store con gli stessi `id`, `dateAdded`, progresso (`lastReadPage` e `dateLastOpened`), preferito, direzione e copertina, sposta l'indice OCR e cancella l'originale.
 
 ## Cartelle
